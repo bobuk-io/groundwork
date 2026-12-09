@@ -51,17 +51,26 @@ import Testing
         try PropertyListSerialization.data(fromPropertyList: ["Exclusions": exclusions], format: .binary, options: 0)
     }
 
-    @Test func spotlightNeedsFullDiskAccessToReadItsList() async {
+    @Test func spotlightAsksSpotlightWhenItsListIsRootsAlone() async throws {
         let system = FakeSystem()
-        system.folder("/Users/ada/GitHub")
+        for folder in ["GitHub", ".cache", "Library/Caches"] { system.folder("/Users/ada/\(folder)") }
         system.deny(SpotlightCheck.volumeConfiguration)
+        // GitHub is indexed, ~/.cache isn't (hidden), Library/Caches is on the copy the fix left.
+        system.answer("/usr/bin/mdfind", ["-onlyin", "/Users/ada/GitHub", "-count", SpotlightCheck.everything], Run(status: 0, out: "812\n"))
+        system.answer("/usr/bin/mdfind", ["-onlyin", "/Users/ada/.cache", "-count", SpotlightCheck.everything], Run(status: 0, out: "0\n"))
+        system.answer("/usr/bin/mdfind", ["-onlyin", "/Users/ada/Library/Caches", "-count", SpotlightCheck.everything], Run(status: 0, out: "40\n"))
+        system.file(SpotlightCheck.snapshot(home: "/Users/ada"),
+                    data: try PropertyListSerialization.data(fromPropertyList: ["/System/Volumes/Data/Users/ada/Library/Caches"], format: .xml, options: 0))
         let finding = await SpotlightCheck().inspect(.fake(system))
-        guard case .blocked = finding.state else { Issue.record("\(finding.state)"); return }
-        #expect(finding.steps == [.open(Settings.fullDiskAccess)])
-        #expect(finding.apps.isEmpty)
-        // The packaged app offers itself to drag into the list.
-        let app = await SpotlightCheck().inspect(.fake(system, groundwork: "/Applications/Groundwork.app"))
-        #expect(app.apps == ["/Applications/Groundwork.app"])
+        #expect(finding.state == .needed("Not on Spotlight's Privacy list: ~/GitHub."))
+        guard case .root(let script) = finding.steps.first else { Issue.record("no root step"); return }
+        #expect(script.contains("Add :Exclusions:0 string /Users/ada/GitHub"))
+        // The fix leaves the person a copy of the list, in a folder of theirs.
+        #expect(script.contains("[ -d /Users/ada/.config ] || { mkdir /Users/ada/.config && chown \"$owner\" /Users/ada/.config; }"))
+        #expect(script.hasSuffix("/usr/libexec/PlistBuddy -x -c 'Print :Exclusions' \(Shell.quote(SpotlightCheck.volumeConfiguration)) > /Users/ada/.config/groundwork/spotlight-privacy.plist && chown \"$owner\" /Users/ada/.config/groundwork/spotlight-privacy.plist"))
+        // Nothing indexed anywhere: ready.
+        system.answer("/usr/bin/mdfind", ["-onlyin", "/Users/ada/GitHub", "-count", SpotlightCheck.everything], Run(status: 0, out: "0\n"))
+        #expect(await SpotlightCheck().inspect(.fake(system)).state.isOK)
     }
 
     @Test func developerToolsOffersTheTerminalAndTheEditorAppToDrag() async {
@@ -80,6 +89,8 @@ import Testing
         let system = FakeSystem()
         for folder in ["GitHub", ".cache", ".cargo", "Library/Application Support/Code", "Library/Caches", "notes"] {
             system.folder("/Users/ada/\(folder)")
+            // Spotlight holds files in each; the list decides first.
+            system.answer("/usr/bin/mdfind", ["-onlyin", "/Users/ada/\(folder)", "-count", SpotlightCheck.everything], Run(status: 0, out: "5\n"))
         }
         system.folder("/Users/ada/GitHub/inner")
         // The list may hold the data volume's own path of a folder.

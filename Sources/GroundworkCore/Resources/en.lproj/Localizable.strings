@@ -155,7 +155,6 @@
 "Not on the Desktop, between your files." = "Not on the Desktop, between your files.";
 
 /* DragGuide.swift */
-"Full Disk Access" = "Full Disk Access";
 "Developer Tools" = "Developer Tools";
 "The list" = "The list";
 "Back in Groundwork, it checks again. Esc closes this." = "Back in Groundwork, it checks again. Esc closes this.";
@@ -223,10 +222,8 @@
 "Keep code and caches out of Spotlight" = "Keep code and caches out of Spotlight";
 "Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead." = "Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead.";
 "Spotlight doesn't index this Mac at all." = "Spotlight doesn't index this Mac at all.";
-"Groundwork needs Full Disk Access to read Spotlight's Privacy list: turn it on for Groundwork, then check again." = "Groundwork needs Full Disk Access to read Spotlight's Privacy list: turn it on for Groundwork, then check again.";
-"Spotlight's Privacy list can't be read (%@)." = "Spotlight's Privacy list can't be read (%@).";
 "Not on Spotlight's Privacy list: %@." = "Not on Spotlight's Privacy list: %@.";
-"%lld folders are on Spotlight's Privacy list." = "%lld folders are on Spotlight's Privacy list.";
+"Spotlight keeps out of %lld folders." = "Spotlight keeps out of %lld folders.";
 "None of the folders it knows are on this Mac." = "None of the folders it knows are on this Mac.";
 "Keep caches out of Time Machine" = "Keep caches out of Time Machine";
 "Package caches, toolchains, simulators and build output come back with one command; backing them up costs hours and disk. Code stays in backups." = "Package caches, toolchains, simulators and build output come back with one command; backing them up costs hours and disk. Code stays in backups.";

@@ -23,7 +23,7 @@ public struct Run: Equatable, Sendable {
 /// Why a file could not be read.
 public enum ReadProblem: Error, Equatable, Sendable {
     case missing
-    /// Privacy protection: the app needs Full Disk Access.
+    /// File permissions or privacy protection keep it closed.
     case denied
     case other(String)
 }
@@ -33,6 +33,9 @@ public protocol System: Sendable {
     var home: String { get }
     func run(_ executable: String, _ arguments: [String], timeout: TimeInterval) async -> Run
     func exists(_ path: String) -> Bool
+    /// The path as the disk spells it: `~/code` is `~/Code` on a case-insensitive volume, and a
+    /// link leads to where it points.
+    func realPath(_ path: String) -> String
     func read(_ path: String) -> Result<Data, ReadProblem>
     /// Adds text at the end of a file, making the file and its folders when there are none.
     func append(_ text: String, to path: String) throws
@@ -48,6 +51,8 @@ public protocol System: Sendable {
 }
 
 public extension System {
+    func realPath(_ path: String) -> String { path }
+
     func run(_ executable: String, _ arguments: [String]) async -> Run {
         await run(executable, arguments, timeout: 30)
     }
@@ -110,6 +115,17 @@ public struct LiveSystem: System {
 
     public func exists(_ path: String) -> Bool {
         FileManager.default.fileExists(atPath: path)
+    }
+
+    public func realPath(_ path: String) -> String {
+        let file = Darwin.open(path, O_RDONLY)
+        guard file >= 0 else { return path }
+        defer { close(file) }
+        var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN))
+        guard fcntl(file, F_GETPATH, &buffer) != -1 else { return path }
+        let real = String(cString: buffer)
+        // The data volume's own name of a path in the home folder.
+        return real.hasPrefix("/System/Volumes/Data/") ? String(real.dropFirst("/System/Volumes/Data".count)) : real
     }
 
     public func read(_ path: String) -> Result<Data, ReadProblem> {

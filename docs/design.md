@@ -17,8 +17,7 @@ identity lives in the composition and one motif.
 - Primary action: Fix selected (⌘↩) → plan sheet → Run.
 - Secondary: fix one check, open a check's details, check again (⌘R), skip (uncheck), mark a
   hand-made check done, Settings (⌘,).
-- Required states: first look (loading), to do, running, all ready, blocked by a permission
-  (Full Disk Access) or by another check, failed step, cancelled password prompt, config
+- Required states: first look (loading), to do, running, all ready, blocked by another check, failed step, cancelled password prompt, config
   unreadable, nothing selected.
 
 ## UI decision brief
@@ -58,8 +57,8 @@ identity lives in the composition and one motif.
 - Where a step runs is a badge: person (as you), lock (administrator, one password), terminal
   (Terminal window), arrow (restart). Same badges in rows, details and the plan sheet.
 - Motion: none, with one exception the owner asked for: the drag guide (`DragGuide.swift`).
-  After Open / Open Settings on a check that puts an app on a list of System Settings (Full
-  Disk Access, Developer Tools), a floating panel beside System Settings loops a 4-second
+  After Open / Open Settings on a check that puts an app on a list of System Settings (Developer
+  Tools), a floating panel beside System Settings loops a 4-second
   drawing: the icon leaves its tile, goes into the list, lands as a row, its switch turns on.
   The real icons to drag are under it. Reduce Motion shows the last frame with an arrow.
   Coming back to Groundwork closes it and checks again; Esc closes it too.

@@ -46,7 +46,9 @@ Any check can be unticked: **Fix** leaves it alone, and so does every later run.
 
 - As you: `defaults`, `git config`, `tmutil addexclusion`, a line added to a file.
 - As root, once, through macOS's administrator prompt: adding folders to Spotlight's Privacy
-  list. Groundwork needs **Full Disk Access** to read that list.
+  list. Only root can read that list, so Groundwork asks Spotlight instead whether it holds
+  files in each folder (`mdfind -onlyin`), and the fix leaves a copy of the list in
+  `~/.config/groundwork/spotlight-privacy.plist`. No Full Disk Access is needed.
 - In your terminal, for steps that ask questions: the Homebrew installer, `brew install`,
   `ssh-keygen`, `gh auth login`, your dotfiles' install script. agterm gets a session named
   Groundwork.

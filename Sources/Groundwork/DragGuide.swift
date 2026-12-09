@@ -20,7 +20,6 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
     static func list(for steps: [Step]) -> String {
         for step in steps {
             if case .open(let url) = step {
-                if url == Settings.fullDiskAccess { return t("Full Disk Access") }
                 if url == Settings.developerTools { return t("Developer Tools") }
             }
         }

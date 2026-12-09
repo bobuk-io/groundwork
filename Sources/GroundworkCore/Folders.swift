@@ -56,7 +56,8 @@ public enum Folders {
         if kinds.contains(.code) || kinds.contains(.data) {
             paths += context.config.extraFolders.map(system.expand)
         }
-        let existing = paths.filter(system.exists)
+        // One folder by two names (`Code` and `code`) counts once, by the disk's name for it.
+        let existing = paths.filter(system.exists).map(system.realPath)
         return outermost(existing)
     }
 

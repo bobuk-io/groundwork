@@ -155,7 +155,6 @@
 "Not on the Desktop, between your files." = "А не на робочому столі серед ваших файлів.";
 
 /* DragGuide.swift */
-"Full Disk Access" = "Повний доступ до диска";
 "Developer Tools" = "Інструменти розробника";
 "The list" = "Список";
 "Back in Groundwork, it checks again. Esc closes this." = "Поверніться до Groundwork — він перевірить знову. Esc закриває цю підказку.";
@@ -223,10 +222,8 @@
 "Keep code and caches out of Spotlight" = "Код і кеші поза Spotlight";
 "Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead." = "Spotlight переіндексовує кожен файл, який пишуть збірка, менеджер пакетів чи агент. Код краще шукати в редакторі.";
 "Spotlight doesn't index this Mac at all." = "Spotlight узагалі не індексує цей Mac.";
-"Groundwork needs Full Disk Access to read Spotlight's Privacy list: turn it on for Groundwork, then check again." = "Щоб прочитати список «Приватність» Spotlight, Groundwork потрібен повний доступ до диска: увімкніть його й перевірте знову.";
-"Spotlight's Privacy list can't be read (%@)." = "Список «Приватність» Spotlight не читається (%@).";
 "Not on Spotlight's Privacy list: %@." = "Немає в списку «Приватність» Spotlight: %@.";
-"%lld folders are on Spotlight's Privacy list." = "Папок у списку «Приватність» Spotlight: %lld.";
+"Spotlight keeps out of %lld folders." = "Spotlight не заходить у ці теки: %lld.";
 "None of the folders it knows are on this Mac." = "Жодної відомої йому папки на цьому Mac немає.";
 "Keep caches out of Time Machine" = "Кеші поза Time Machine";
 "Package caches, toolchains, simulators and build output come back with one command; backing them up costs hours and disk. Code stays in backups." = "Кеші пакетів, тулчейни, симулятори й результати збірки повертаються однією командою, а їхнє резервне копіювання коштує годин і місця. Код лишається в копіях.";

@@ -110,9 +110,8 @@ final class FakeSystem: System, @unchecked Sendable {
 extension Context {
     static func fake(_ system: FakeSystem, config: Config = Config(), tools: Bool = true, brew: String? = "/opt/homebrew/bin/brew",
                      path: [String] = [], shell: String = "/bin/zsh", editorVariable: String = "",
-                     apps: InstalledApps = InstalledApps(), groundwork: String? = nil) -> Context {
+                     apps: InstalledApps = InstalledApps()) -> Context {
         Context(system: system, config: config, facts: Facts(developerTools: tools, brew: brew, path: path, shell: shell,
-                                                             editorVariable: editorVariable, apps: apps,
-                                                             groundwork: groundwork))
+                                                             editorVariable: editorVariable, apps: apps))
     }
 }

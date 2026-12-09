@@ -1,3 +1,4 @@
+import BobukTestSupport
 import Foundation
 @testable import GroundworkCore
 import Testing
@@ -104,5 +105,21 @@ import Testing
         #expect(EditorApp.program(of: "nvim") == "nvim")
         #expect(EditorApp.with(id: "cursor")!.means("cursor -w"))
         #expect(!EditorApp.with(id: "vscode")!.means(""))
+    }
+}
+
+@Suite struct RealPathTests {
+    @Test func aFolderOfTwoNamesCountsOnceByTheDisksName() throws {
+        let dir = try TemporaryDirectory(prefix: "groundwork-realpath")
+        defer { dir.remove() }
+        let folder = dir.url.appendingPathComponent("Code").path
+        try FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let system = LiveSystem(home: dir.url.path)
+        let lower = dir.url.appendingPathComponent("code").path
+        // macOS volumes ignore case unless made otherwise.
+        if FileManager.default.fileExists(atPath: lower) {
+            #expect(system.realPath(lower).hasSuffix("/Code"))
+        }
+        #expect(system.realPath(dir.url.appendingPathComponent("nothing").path).hasSuffix("/nothing"))
     }
 }
