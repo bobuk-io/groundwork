@@ -2,7 +2,8 @@
 
 A checklist that makes a new Mac ready for code. Open it, look at what it found, untick what
 you want left alone and press **Fix**. Before anything runs, a plan shows every change and
-where it runs: as you, in your terminal, or by your hand in System Settings. Nothing changes until you press **Run**.
+where it runs: as you, as administrator in Groundwork's own terminal, in your terminal, or by
+your hand in System Settings. Nothing changes until you press **Run**.
 
 In English, Russian and Ukrainian, following the Mac's language. Requires macOS 14 or later.
 
@@ -44,10 +45,13 @@ Any check can be unticked: **Fix** leaves it alone, and so does every later run.
 ## How fixes run
 
 - As you: `defaults`, `git config`, `tmutil addexclusion`, a line added to a file.
-- By your hand, in Spotlight's settings: macOS lets only System Settings change Spotlight's
-  Privacy list (its file is closed even to root). Groundwork opens Spotlight, a small panel
-  beside it shows how to drag the folders into Search Privacy… and has their icons to drag;
-  then Groundwork asks Spotlight (`mdfind -onlyin`) whether it still holds files there.
+- As administrator, once, in Groundwork's own small terminal: `sudo` asks for Touch ID or your
+  password there, and you see every line. Today that is adding folders to Spotlight's Privacy
+  list. On macOS 26 even root needs Full Disk Access for that list, and only a program
+  Groundwork starts itself has Groundwork's (macOS's administrator prompt doesn't), so
+  Groundwork asks for **Full Disk Access** first: a panel beside System Settings shows how to
+  drag it into the list. The check itself only asks Spotlight (`mdfind -onlyin`) whether it
+  holds files in each folder.
 - In your terminal, for steps that ask questions: the Homebrew installer, `brew install`,
   `ssh-keygen`, `gh auth login`, your dotfiles' install script. agterm gets a session named
   Groundwork.

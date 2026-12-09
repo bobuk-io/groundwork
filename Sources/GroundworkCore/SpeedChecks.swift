@@ -1,24 +1,26 @@
 import Foundation
 
 public enum Settings {
+    public static let fullDiskAccess = "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles"
     public static let developerTools = "x-apple.systempreferences:com.apple.preference.security?Privacy_DevTools"
-    public static let spotlight = "x-apple.systempreferences:com.apple.Spotlight-Settings.extension"
 }
 
 /// Spotlight indexes every file a build or an agent writes, all day: code, caches and profiles go
 /// on its Privacy list.
 ///
-/// Only System Settings changes that list now. Its file (`VolumeConfiguration.plist`) is closed
-/// even to root with Full Disk Access on macOS 26 ("Operation not permitted"), and `mdutil -P`
-/// that prints it wants root. So the person drags the folders into Spotlight → Search Privacy…,
-/// and the check asks Spotlight what it holds in each folder (`mdfind -onlyin … -count`): nothing
-/// means the folder is left out, on the list or skipped anyway (hidden folders).
+/// The list (`VolumeConfiguration.plist`) is root's alone, and on macOS 26 even root needs Full
+/// Disk Access to touch it: the fix runs as `sudo` in Groundwork's own terminal, which has
+/// Groundwork's access (macOS's administrator prompt doesn't). Reading the list would need the
+/// password too, so the check asks Spotlight what it holds in each folder (`mdfind -onlyin …
+/// -count`): nothing means the folder is out, on the list or skipped anyway (hidden folders).
 public struct SpotlightCheck: Check {
     public let id = "speed.spotlight"
     public let group = CheckGroup.speed
     public let title = L10n.string("Keep code and caches out of Spotlight")
     public let why = L10n.string("Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead.")
 
+    /// Spotlight's settings of the data volume: its Privacy list is `Exclusions`.
+    public static let volumeConfiguration = "/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist"
     /// A query every indexed file answers.
     public static let everything = "kMDItemDisplayName == '*'"
 
@@ -38,8 +40,33 @@ public struct SpotlightCheck: Check {
             if found.ok, let count = Int(found.text), count > 0 { indexed.append(path) }
         }
         guard !indexed.isEmpty else { return Finding(.ok(L10n.string("Spotlight keeps out of \(wanted.count) folders."))) }
-        return Finding(.manual(L10n.string("Spotlight indexes \(indexed.map(system.tilde).joined(separator: ", ")). In Spotlight's settings press Search Privacy… and drag them into the list.")),
-                       steps: [.open(Settings.spotlight)], items: indexed, marks: false)
+        let folders = indexed.map(system.tilde).joined(separator: ", ")
+        guard case .success = system.read(LiveSystem.privacyDatabase) else {
+            return Finding(.blocked(L10n.string("Spotlight indexes \(folders). To put them on its Privacy list, Groundwork needs Full Disk Access: drag it into the list, switch it on and let macOS reopen it.")),
+                           steps: [.open(Settings.fullDiskAccess)], items: context.facts.groundwork.map { [$0] } ?? [])
+        }
+        return Finding(.needed(L10n.string("Not on Spotlight's Privacy list: \(folders).")), steps: [.root(Self.script(adding: indexed))])
+    }
+
+    /// Keeps a copy of the settings, adds the folders, restarts Spotlight so it reads them, and
+    /// waits a little for it to drop what it held there.
+    public static func script(adding paths: [String]) -> String {
+        let plist = Shell.quote(volumeConfiguration)
+        let buddy = "/usr/libexec/PlistBuddy"
+        var lines = [
+            "cp -p \(plist) \(plist).groundwork-$(date +%Y%m%d-%H%M%S)",
+            "\(buddy) -c 'Print :Exclusions' \(plist) >/dev/null 2>&1 || \(buddy) -c 'Add :Exclusions array' \(plist)",
+        ]
+        for path in paths {
+            lines.append("\(buddy) -c \(Shell.quote("Add :Exclusions:0 string \(path)")) \(plist) && echo \(Shell.quote("+ " + path))")
+        }
+        // System Integrity Protection may refuse the kickstart; launchd brings a killed mds back too.
+        lines.append("launchctl kickstart -k system/com.apple.metadata.mds 2>/dev/null || killall mds || true")
+        let folders = paths.map(Shell.quote).joined(separator: " ")
+        lines.append("for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do left=0; for f in \(folders); do "
+            + "[ \"$(mdfind -onlyin \"$f\" -count \(Shell.quote(everything)) 2>/dev/null || echo 0)\" -gt 0 ] && left=1; done; "
+            + "[ $left = 0 ] && break; sleep 1; done")
+        return lines.joined(separator: "\n")
     }
 }
 

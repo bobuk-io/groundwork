@@ -65,9 +65,16 @@ import Testing
                 let guide = DragGuideView(items: apps, guide: Guide(steps: [.open(Settings.developerTools)], count: 1), tokens: theme.tokens, phase: phase)
                 try await draw(guide, "guide-\(Int(phase * 100))", dark: dark, size: NSHostingView(rootView: guide).fittingSize)
             }
-            let folders = ["Library/Caches", "Library/Developer", "Library/Application Support"].map { NSHomeDirectory() + "/" + $0 }
-            let spotlight = DragGuideView(items: folders, guide: Guide(steps: [.open(Settings.spotlight)], count: 3), tokens: theme.tokens, phase: 0.66)
-            try await draw(spotlight, "guide-spotlight", dark: dark, size: NSHostingView(rootView: spotlight).fittingSize)
+            let asking = MiniTerminal(command: "sudo sh /var/folders/xy/T/Groundwork/groundwork-root-1a2b3c4d.sh")
+            asking.preview("Password for demo: ", echoes: false)
+            try await draw(MiniTerminalSheet(session: asking, tokens: theme.tokens, palette: theme.pickerPalette, close: {}),
+                           "terminal-asking", dark: dark, size: NSSize(width: 640, height: 440))
+            let done = MiniTerminal(command: "sudo sh /var/folders/xy/T/Groundwork/groundwork-root-1a2b3c4d.sh")
+            done.preview("Password for demo:\n+ /Users/demo/Library/Caches\n+ /Users/demo/Library/Developer/Xcode/DerivedData\n", echoes: true, status: 0)
+            try await draw(MiniTerminalSheet(session: done, tokens: theme.tokens, palette: theme.pickerPalette, close: {}),
+                           "terminal-done", dark: dark, size: NSSize(width: 640, height: 440))
+            let disk = DragGuideView(items: apps, guide: Guide(steps: [.open(Settings.fullDiskAccess)], count: 1), tokens: theme.tokens, phase: 0.85)
+            try await draw(disk, "guide-disk", dark: dark, size: NSHostingView(rootView: disk).fittingSize)
         }
     }
 }

@@ -17,8 +17,10 @@ import Observation
     private(set) var configProblem: String?
     /// The terminals and editors on this Mac, for the pickers.
     private(set) var apps = InstalledApps()
+    /// Groundwork's own terminal while the steps as administrator run, and after, until closed.
+    var adminTerminal: MiniTerminal?
 
-    @ObservationIgnored private let system: System
+    @ObservationIgnored private var system: System
     @ObservationIgnored private let store: JSONFileStore<Config>
     @ObservationIgnored private var facts: Facts?
     @ObservationIgnored private var typing: Task<Void, Never>?
@@ -33,6 +35,32 @@ import Observation
         case let loaded:
             config = loaded.value ?? Config()
         }
+        // On the real Mac, root steps run as sudo in Groundwork's own terminal.
+        if var live = system as? LiveSystem {
+            live.administrator = { [weak self] script in
+                guard let self else { return .failed }
+                return await self.runAsAdministrator(script)
+            }
+            self.system = live
+        }
+    }
+
+    /// The script in a file of the person's (0700), `sudo sh` on it in the mini terminal.
+    func runAsAdministrator(_ script: String) async -> Run {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("Groundwork", isDirectory: true)
+        let file = folder.appendingPathComponent("groundwork-root-\(UUID().uuidString.prefix(8)).sh")
+        do {
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            try SafeFile.write(Data(script.utf8), to: file)
+            try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: file.path)
+        } catch {
+            return Run(status: -1, err: error.localizedDescription)
+        }
+        defer { try? FileManager.default.removeItem(at: file) }
+        let prompt = L10n.string("Password for %u:") + " "
+        let session = MiniTerminal(command: "sudo sh " + Shell.quote(file.path))
+        adminTerminal = session
+        return await session.run("/usr/bin/sudo", ["-p", prompt, "/bin/sh", file.path], directory: NSHomeDirectory())
     }
 
     /// A made-up Mac for screenshots (`--demo`), with a fresh config in `file`: Ghostty and Zed chosen.

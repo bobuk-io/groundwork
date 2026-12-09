@@ -71,6 +71,8 @@ public struct DemoSystem: System {
     }
 
     public func read(_ path: String) -> Swift.Result<Data, ReadProblem> {
+        // Groundwork has Full Disk Access here.
+        if path == LiveSystem.privacyDatabase { return .success(Data()) }
         if path.hasSuffix(".app/Contents/Info.plist"), let id = Self.apps[String(path.dropLast("/Contents/Info.plist".count))] {
             return (try? PropertyListSerialization.data(fromPropertyList: ["CFBundleIdentifier": id], format: .xml, options: 0))
                 .map { .success($0) } ?? .failure(.missing)

@@ -39,7 +39,7 @@ public protocol System: Sendable {
     func read(_ path: String) -> Result<Data, ReadProblem>
     /// Adds text at the end of a file, making the file and its folders when there are none.
     func append(_ text: String, to path: String) throws
-    /// A shell script run once as root; macOS asks for the administrator's password.
+    /// A shell script run once as root, after the administrator's password.
     func runAsAdmin(_ script: String) async -> Run
     /// A shell script in a new window of the person's terminal, for steps that ask questions
     /// (passwords, logins).
@@ -91,9 +91,16 @@ public enum Shell {
 
 /// The Mac itself.
 public struct LiveSystem: System {
+    /// Readable only with Full Disk Access.
+    public static let privacyDatabase = "/Library/Application Support/com.apple.TCC/TCC.db"
+
     public let home: String
     /// Where Terminal scripts are written.
     public let scratch: URL
+    /// Runs a root script in the app's own terminal (`sudo`, a child of the app, so with its Full
+    /// Disk Access). Without it, macOS's administrator prompt (`osascript`) runs it: enough for
+    /// most things, not for Spotlight's settings.
+    public var administrator: (@Sendable (String) async -> Run)?
 
     public init(home: String = FileManager.default.homeDirectoryForCurrentUser.path,
                 scratch: URL = FileManager.default.temporaryDirectory.appendingPathComponent("Groundwork", isDirectory: true)) {
@@ -153,6 +160,7 @@ public struct LiveSystem: System {
     }
 
     public func runAsAdmin(_ script: String) async -> Run {
+        if let administrator { return await administrator(script) }
         let source = "do shell script \(Shell.appleScript(script)) with administrator privileges"
         return await run("/usr/bin/osascript", ["-e", source], timeout: 900)
     }

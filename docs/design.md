@@ -54,7 +54,7 @@ identity lives in the composition and one motif.
   for commands. No hard-coded custom font.
 - Color: BobukKit theme tokens. Amber = to do and the primary action; success green = ready;
   muted = skipped, off, waiting; danger = failed.
-- Where a step runs is a badge: person (as you), lock (administrator, one password), terminal
+- Where a step runs is a badge: person (as you), lock (administrator: sudo in the mini terminal, once), terminal
   (Terminal window), arrow (restart). Same badges in rows, details and the plan sheet.
 - Motion: none, with one exception the owner asked for: the drag guide (`DragGuide.swift`).
   After Open / Open Settings on a check that puts an app on a list of System Settings (Developer

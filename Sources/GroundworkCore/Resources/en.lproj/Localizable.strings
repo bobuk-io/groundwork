@@ -63,6 +63,9 @@
 "Terminal and editor" = "Terminal and editor";
 "Git, SSH and dotfiles" = "Git, SSH and dotfiles";
 
+/* ChecklistModel.swift */
+"Password for %u:" = "Password for %u:";
+
 /* ChecklistView.swift */
 "Settings can't be read, so nothing is saved: %@" = "Settings can't be read, so nothing is saved: %@";
 "Show" = "Show";
@@ -91,7 +94,7 @@
 "In %@" = "In %@";
 "Then" = "Then";
 "Groundwork runs these itself." = "Groundwork runs these itself.";
-"macOS asks for your password once." = "macOS asks for your password once.";
+"With sudo in Groundwork's own terminal: Touch ID or your password, once." = "With sudo in Groundwork's own terminal: Touch ID or your password, once.";
 "A %@ window opens: it may ask you questions." = "A %@ window opens: it may ask you questions.";
 "Finder and the like restart; pages open." = "Finder and the like restart; pages open.";
 "add to %@:" = "add to %@:";
@@ -158,9 +161,8 @@
 "Developer Tools" = "Developer Tools";
 "Drag the icon into the list, then switch it on." = "Drag the icon into the list, then switch it on.";
 "Drag the icons into the list, then switch them on." = "Drag the icons into the list, then switch them on.";
-"Spotlight" = "Spotlight";
-"Press Search Privacy…, then drag the folder into the list." = "Press Search Privacy…, then drag the folder into the list.";
-"Press Search Privacy…, then drag the folders into the list." = "Press Search Privacy…, then drag the folders into the list.";
+"Full Disk Access" = "Full Disk Access";
+"Drag the icon into the list, switch it on, and let macOS quit and reopen Groundwork." = "Drag the icon into the list, switch it on, and let macOS quit and reopen Groundwork.";
 "The list" = "The list";
 "Back in Groundwork, it checks again. Esc closes this." = "Back in Groundwork, it checks again. Esc closes this.";
 "Drag %@ into the list in System Settings." = "Drag %@ into the list in System Settings.";
@@ -212,6 +214,17 @@
 "Not cloned. It is cloned to ~/.dotfiles in the terminal, and its install script runs." = "Not cloned. It is cloned to ~/.dotfiles in the terminal, and its install script runs.";
 "No repository: type it here if you keep dotfiles." = "No repository: type it here if you keep dotfiles.";
 
+/* MiniTerminal.swift */
+"✗ Groundwork couldn't open a terminal." = "✗ Groundwork couldn't open a terminal.";
+"Steps as administrator" = "Steps as administrator";
+"They run with sudo in Groundwork's own terminal: confirm with Touch ID, or type your Mac's password when it asks. The password goes to sudo only and is never kept." = "They run with sudo in Groundwork's own terminal: confirm with Touch ID, or type your Mac's password when it asks. The password goes to sudo only and is never kept.";
+"Type here, Return sends it" = "Type here, Return sends it";
+"Password" = "Password";
+"Done." = "Done.";
+"Ended with an error (%lld)." = "Ended with an error (%lld).";
+"Stop" = "Stop";
+"Close" = "Close";
+
 /* SettingsView.swift */
 "Appearance" = "Appearance";
 "Steps that ask questions open in your terminal. Git, $EDITOR and Finder open your editor." = "Steps that ask questions open in your terminal. Git, $EDITOR and Finder open your editor.";
@@ -225,7 +238,8 @@
 "Keep code and caches out of Spotlight" = "Keep code and caches out of Spotlight";
 "Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead." = "Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead.";
 "Spotlight doesn't index this Mac at all." = "Spotlight doesn't index this Mac at all.";
-"Spotlight indexes %@. In Spotlight's settings press Search Privacy… and drag them into the list." = "Spotlight indexes %@. In Spotlight's settings press Search Privacy… and drag them into the list.";
+"Not on Spotlight's Privacy list: %@." = "Not on Spotlight's Privacy list: %@.";
+"Spotlight indexes %@. To put them on its Privacy list, Groundwork needs Full Disk Access: drag it into the list, switch it on and let macOS reopen it." = "Spotlight indexes %@. To put them on its Privacy list, Groundwork needs Full Disk Access: drag it into the list, switch it on and let macOS reopen it.";
 "Spotlight keeps out of %lld folders." = "Spotlight keeps out of %lld folders.";
 "None of the folders it knows are on this Mac." = "None of the folders it knows are on this Mac.";
 "Keep caches out of Time Machine" = "Keep caches out of Time Machine";

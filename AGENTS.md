@@ -11,7 +11,11 @@
 - A check is a type in `GroundworkCore` (`Check`): `inspect` returns a `Finding` (state and the
   `Step`s that fix it) and never changes anything. Only `Fixer.perform` runs steps. Every
   touch of the Mac goes through `System`; tests use `FakeSystem`, never the real Mac.
-- A fix that needs root is a `.root` step: all of them run in one administrator prompt. A step
+- A fix that needs root is a `.root` step: all of them run as one `sudo sh` in Groundwork's own
+  terminal (`MiniTerminal`, a pty from `PseudoTerminal`), a child of the app, so with its Full
+  Disk Access; macOS's administrator prompt (`osascript`) lacks it and stays only as the fallback
+  without a window. Never test `sudo` while the person works: it may show a
+  Touch ID dialog on their screen. A step
   that asks questions (installers, passwords, sign-ins) is a `.terminal` step. Never run a
   password prompt hidden from the person, and never store a password.
 - Never run `Groundwork` without `--check` or `--demo` on the developer's Mac to test it: a

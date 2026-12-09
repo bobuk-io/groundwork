@@ -47,24 +47,32 @@ import Testing
 }
 
 @Suite struct SpeedTests {
-    @Test func spotlightAsksSpotlightWhatItHoldsInEachFolder() async {
+    @Test func spotlightAsksSpotlightAndPutsFoldersOnItsListAsRoot() async {
         let system = FakeSystem()
-        for folder in ["GitHub", ".cache", "Library/Caches"] { system.folder("/Users/ada/\(folder)") }
-        // GitHub and Library/Caches are indexed, ~/.cache isn't (hidden).
-        system.answer("/usr/bin/mdfind", ["-onlyin", "/Users/ada/GitHub", "-count", SpotlightCheck.everything], Run(status: 0, out: "812\n"))
-        system.answer("/usr/bin/mdfind", ["-onlyin", "/Users/ada/.cache", "-count", SpotlightCheck.everything], Run(status: 0, out: "0\n"))
-        system.answer("/usr/bin/mdfind", ["-onlyin", "/Users/ada/Library/Caches", "-count", SpotlightCheck.everything], Run(status: 0, out: "40\n"))
+        for folder in ["GitHub", ".cache", "Library/Caches", "Library/Application Support/Code"] { system.folder("/Users/ada/\(folder)") }
+        // GitHub and Code are indexed, ~/.cache isn't (hidden), Library/Caches is out already.
+        for (folder, count) in [("GitHub", "812"), (".cache", "0"), ("Library/Caches", "0"), ("Library/Application Support/Code", "40")] {
+            system.answer("/usr/bin/mdfind", ["-onlyin", "/Users/ada/\(folder)", "-count", SpotlightCheck.everything], Run(status: 0, out: count + "\n"))
+        }
+        // Without Full Disk Access, even root can't touch the list: Groundwork offers itself to drag in.
+        let blocked = await SpotlightCheck().inspect(.fake(system, groundwork: "/Applications/Groundwork.app"))
+        guard case .blocked(let why) = blocked.state else { Issue.record("\(blocked.state)"); return }
+        #expect(why.hasPrefix("Spotlight indexes ~/GitHub, ~/Library/Application Support/Code."))
+        #expect(blocked.steps == [.open(Settings.fullDiskAccess)])
+        #expect(blocked.items == ["/Applications/Groundwork.app"])
+
+        system.file(LiveSystem.privacyDatabase, "")
         let finding = await SpotlightCheck().inspect(.fake(system))
-        guard case .manual(let text) = finding.state else { Issue.record("\(finding.state)"); return }
-        #expect(text.hasPrefix("Spotlight indexes ~/GitHub, ~/Library/Caches."))
-        // The person drags them into Search Privacy; Groundwork sees it itself, nothing to mark.
-        #expect(finding.steps == [.open(Settings.spotlight)])
-        #expect(finding.items == ["/Users/ada/GitHub", "/Users/ada/Library/Caches"])
-        #expect(!finding.marks)
-        for folder in ["GitHub", "Library/Caches"] {
+        #expect(finding.state == .needed("Not on Spotlight's Privacy list: ~/GitHub, ~/Library/Application Support/Code."))
+        guard case .root(let script) = finding.steps.first else { Issue.record("no root step"); return }
+        #expect(script.contains("/usr/libexec/PlistBuddy -c 'Add :Exclusions:0 string /Users/ada/Library/Application Support/Code'"))
+        #expect(script.contains("cp -p ") && script.contains("kickstart -k system/com.apple.metadata.mds"))
+        #expect(!script.contains("/Users/ada/.cache"))
+
+        for folder in ["GitHub", "Library/Application Support/Code"] {
             system.answer("/usr/bin/mdfind", ["-onlyin", "/Users/ada/\(folder)", "-count", SpotlightCheck.everything], Run(status: 0, out: "0\n"))
         }
-        #expect(await SpotlightCheck().inspect(.fake(system)).state == .ok("Spotlight keeps out of 3 folders."))
+        #expect(await SpotlightCheck().inspect(.fake(system)).state == .ok("Spotlight keeps out of 4 folders."))
     }
 
     @Test func developerToolsOffersTheTerminalAndTheEditorAppToDrag() async {

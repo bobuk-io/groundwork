@@ -63,6 +63,9 @@
 "Terminal and editor" = "Термінал і редактор";
 "Git, SSH and dotfiles" = "Git, SSH і dotfiles";
 
+/* ChecklistModel.swift */
+"Password for %u:" = "Пароль користувача %u:";
+
 /* ChecklistView.swift */
 "Settings can't be read, so nothing is saved: %@" = "Налаштування не читаються, тож нічого не зберігається: %@";
 "Show" = "Показати";
@@ -91,7 +94,7 @@
 "In %@" = "У %@";
 "Then" = "Потім";
 "Groundwork runs these itself." = "Це Groundwork виконає сам.";
-"macOS asks for your password once." = "macOS один раз запитає пароль.";
+"With sudo in Groundwork's own terminal: Touch ID or your password, once." = "Через sudo у власному терміналі Groundwork: Touch ID або пароль, один раз.";
 "A %@ window opens: it may ask you questions." = "Відкриється вікно %@: там можуть бути запитання.";
 "Finder and the like restart; pages open." = "Finder і подібні перезапустяться, відкриються сторінки.";
 "add to %@:" = "додати до %@:";
@@ -158,9 +161,8 @@
 "Developer Tools" = "Інструменти розробника";
 "Drag the icon into the list, then switch it on." = "Перетягніть значок до списку й увімкніть його.";
 "Drag the icons into the list, then switch them on." = "Перетягніть значки до списку й увімкніть їх.";
-"Spotlight" = "Spotlight";
-"Press Search Privacy…, then drag the folder into the list." = "Натисніть «Приватність пошуку…» і перетягніть теку до списку.";
-"Press Search Privacy…, then drag the folders into the list." = "Натисніть «Приватність пошуку…» і перетягніть теки до списку.";
+"Full Disk Access" = "Повний доступ до диска";
+"Drag the icon into the list, switch it on, and let macOS quit and reopen Groundwork." = "Перетягніть значок до списку, увімкніть його й дозвольте macOS закрити та знову відкрити Groundwork.";
 "The list" = "Список";
 "Back in Groundwork, it checks again. Esc closes this." = "Поверніться до Groundwork — він перевірить знову. Esc закриває цю підказку.";
 "Drag %@ into the list in System Settings." = "Перетягніть %@ до списку в Системних параметрах.";
@@ -212,6 +214,17 @@
 "Not cloned. It is cloned to ~/.dotfiles in the terminal, and its install script runs." = "Не склоновано. Репозиторій склонується в ~/.dotfiles у терміналі, і запуститься його скрипт встановлення.";
 "No repository: type it here if you keep dotfiles." = "Немає репозиторію: введіть його тут, якщо зберігаєте dotfiles.";
 
+/* MiniTerminal.swift */
+"✗ Groundwork couldn't open a terminal." = "✗ Groundwork не зміг відкрити термінал.";
+"Steps as administrator" = "Кроки від імені адміністратора";
+"They run with sudo in Groundwork's own terminal: confirm with Touch ID, or type your Mac's password when it asks. The password goes to sudo only and is never kept." = "Вони виконуються через sudo у власному терміналі Groundwork: підтвердьте Touch ID або введіть пароль від Mac, коли він запитає. Пароль отримує лише sudo, його ніде не збережено.";
+"Type here, Return sends it" = "Введіть тут, Return надсилає";
+"Password" = "Пароль";
+"Done." = "Готово.";
+"Ended with an error (%lld)." = "Завершилося з помилкою (%lld).";
+"Stop" = "Зупинити";
+"Close" = "Закрити";
+
 /* SettingsView.swift */
 "Appearance" = "Вигляд";
 "Steps that ask questions open in your terminal. Git, $EDITOR and Finder open your editor." = "Кроки із запитаннями відкриваються у вашому терміналі. Git, $EDITOR і Finder відкривають ваш редактор.";
@@ -225,7 +238,8 @@
 "Keep code and caches out of Spotlight" = "Код і кеші поза Spotlight";
 "Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead." = "Spotlight переіндексовує кожен файл, який пишуть збірка, менеджер пакетів чи агент. Код краще шукати в редакторі.";
 "Spotlight doesn't index this Mac at all." = "Spotlight узагалі не індексує цей Mac.";
-"Spotlight indexes %@. In Spotlight's settings press Search Privacy… and drag them into the list." = "Spotlight індексує %@. У параметрах Spotlight натисніть «Приватність пошуку…» і перетягніть їх до списку.";
+"Not on Spotlight's Privacy list: %@." = "Не в списку «Приватність» Spotlight: %@.";
+"Spotlight indexes %@. To put them on its Privacy list, Groundwork needs Full Disk Access: drag it into the list, switch it on and let macOS reopen it." = "Spotlight індексує %@. Щоб додати їх до списку «Приватність», Groundwork потрібен повний доступ до диска: перетягніть його до списку, увімкніть і дозвольте macOS відкрити його знову.";
 "Spotlight keeps out of %lld folders." = "Spotlight не заходить у ці теки: %lld.";
 "None of the folders it knows are on this Mac." = "Жодної відомої йому папки на цьому Mac немає.";
 "Keep caches out of Time Machine" = "Кеші поза Time Machine";

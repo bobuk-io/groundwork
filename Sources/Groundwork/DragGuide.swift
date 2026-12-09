@@ -104,11 +104,10 @@ struct Guide: Equatable {
             title = t("Developer Tools")
             hint = count == 1 ? t("Drag the icon into the list, then switch it on.") : t("Drag the icons into the list, then switch them on.")
             switches = true
-        case Settings.spotlight:
-            title = t("Spotlight")
-            hint = count == 1 ? t("Press Search Privacy…, then drag the folder into the list.")
-                              : t("Press Search Privacy…, then drag the folders into the list.")
-            switches = false
+        case Settings.fullDiskAccess:
+            title = t("Full Disk Access")
+            hint = t("Drag the icon into the list, switch it on, and let macOS quit and reopen Groundwork.")
+            switches = true
         default:
             title = t("The list")
             hint = count == 1 ? t("Drag it into the list in System Settings.") : t("Drag them into the list in System Settings.")

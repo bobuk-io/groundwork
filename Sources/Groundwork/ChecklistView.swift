@@ -40,6 +40,11 @@ struct ChecklistView: View {
                 list
                 if !model.report.isEmpty { ReportView(model: model, tokens: tokens) }
             }
+            // Apart from the plan's sheet, which is closing as this one opens.
+            .sheet(item: Binding(get: { model.adminTerminal }, set: { model.adminTerminal = $0 })) { session in
+                MiniTerminalSheet(session: session, tokens: tokens, palette: palette) { model.adminTerminal = nil }
+                    .interactiveDismissDisabled(session.running)
+            }
         }
         .frame(minWidth: 620, minHeight: 520)
         .themedSurface(theme)
@@ -287,7 +292,7 @@ enum Place: CaseIterable {
     func note(_ terminal: TerminalApp) -> String {
         switch self {
         case .you: t("Groundwork runs these itself.")
-        case .admin: t("macOS asks for your password once.")
+        case .admin: t("With sudo in Groundwork's own terminal: Touch ID or your password, once.")
         case .terminal: t("A \(terminal.name) window opens: it may ask you questions.")
         case .after: t("Finder and the like restart; pages open.")
         }
