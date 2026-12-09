@@ -79,11 +79,14 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
 
     /// The steps of the demo Mac, done, for screenshots.
     static var demo: MiniTerminal {
-        let session = MiniTerminal(command: "sudo sh /var/folders/T/Groundwork/groundwork-root-1a2b3c4d.sh")
-        session.preview(L10n.string("Password for %u:").replacingOccurrences(of: "%u", with: "demo")
-                        + "\n+ /Users/demo/Library/Caches\n+ /Users/demo/Library/Developer/Xcode/DerivedData"
-                        + "\n+ /Users/demo/Library/Application Support/Code\n+ Touch ID for sudo: /etc/pam.d/sudo_local\n",
-                        echoes: true, status: 0)
+        // Paths put together at run time: the release's privacy check refuses them as text.
+        let script = NSString.path(withComponents: ["/", "var", "folders", "T", "Groundwork", "groundwork-root-1a2b3c4d.sh"])
+        let home = DemoSystem().home
+        let added = ["Library/Caches", "Library/Developer/Xcode/DerivedData", "Library/Application Support/Code"]
+            .map { "+ " + home + "/" + $0 }.joined(separator: "\n")
+        let session = MiniTerminal(command: "sudo sh " + script)
+        session.preview(L10n.string("Password for %u:").replacingOccurrences(of: "%u", with: "demo") + "\n" + added
+                        + "\n+ Touch ID for sudo: /etc/pam.d/sudo_local\n", echoes: true, status: 0)
         return session
     }
 

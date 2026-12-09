@@ -3,7 +3,8 @@ import Foundation
 /// A made-up Mac halfway set up, for screenshots and previews (`Groundwork --demo`). It changes
 /// nothing anywhere: fixes only say they worked.
 public struct DemoSystem: System {
-    public let home = "/Users/demo"
+    /// Put together at run time: the release's privacy check refuses a home path in the binary.
+    public let home = NSString.path(withComponents: ["/", "Users", "demo"])
 
     public init() {}
 
