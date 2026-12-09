@@ -55,6 +55,38 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
             }
         default: break
         }
+        if let folder = snapshotFolder {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) { Self.snapshot(into: folder) }
+        }
+    }
+
+    /// `--demo --snapshot <folder>`: every visible window drawn by the app itself (no Screen
+    /// Recording permission needed) as `<n>.png`, then quit. For the site's screenshots.
+    private let snapshotFolder: String? = {
+        let arguments = CommandLine.arguments
+        guard arguments.contains("--demo"), let index = arguments.firstIndex(of: "--snapshot"), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }()
+
+    private static func snapshot(into folder: String) {
+        try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        let windows = NSApplication.shared.windows.filter { $0.isVisible && $0.frame.width >= 120 && $0.frame.height >= 120 }
+        for (index, window) in windows.enumerated() {
+            // At 2× (or the screen's scale when higher), as a Retina screenshot would be.
+            guard let view = window.contentView?.superview ?? window.contentView,
+                  let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(view.bounds.width * max(2, window.backingScaleFactor)),
+                                                pixelsHigh: Int(view.bounds.height * max(2, window.backingScaleFactor)), bitsPerSample: 8,
+                                                samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                                                bytesPerRow: 0, bitsPerPixel: 0) else { continue }
+            bitmap.size = view.bounds.size
+            view.cacheDisplay(in: view.bounds, to: bitmap)
+            let url = URL(fileURLWithPath: folder).appendingPathComponent("\(index).png")
+            try? bitmap.representation(using: .png, properties: [:])?.write(to: url)
+            print(url.path, window.title, Int(window.frame.width), Int(window.frame.height))
+        }
+        // An open sheet keeps `terminate` waiting: nothing here needs saving.
+        fflush(stdout)
+        exit(0)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {

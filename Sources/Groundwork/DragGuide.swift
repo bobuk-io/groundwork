@@ -3,6 +3,7 @@ import BobukCore
 import BobukUI
 import GroundworkCore
 import SwiftUI
+import UniformTypeIdentifiers
 
 private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
 
@@ -157,6 +158,12 @@ struct AppTile: View {
     let path: String
     let tokens: ThemeTokens
 
+    /// The item's own icon; the kind's (an app, a folder) when it isn't on this Mac.
+    static func icon(_ path: String) -> NSImage {
+        if FileManager.default.fileExists(atPath: path) { return NSWorkspace.shared.icon(forFile: path) }
+        return NSWorkspace.shared.icon(for: path.hasSuffix(".app") ? .applicationBundle : .folder)
+    }
+
     static func name(_ path: String) -> String {
         let name = FileManager.default.displayName(atPath: path)
         return name.hasSuffix(".app") ? String(name.dropLast(4)) : name
@@ -165,7 +172,7 @@ struct AppTile: View {
     var body: some View {
         let name = Self.name(path)
         HStack(spacing: 6) {
-            Image(nsImage: NSWorkspace.shared.icon(forFile: path))
+            Image(nsImage: AppTile.icon(path))
                 .resizable()
                 .frame(width: 32, height: 32)
             Text(name)
@@ -226,7 +233,7 @@ struct DragDemo: View {
         let toToggle = Self.ease(Self.span(phase, 0.60, 0.72))
         let on = switches && phase >= 0.76
         let fade = 1 - Self.span(phase, 0.94, 1.0)
-        let icon = NSWorkspace.shared.icon(forFile: path)
+        let icon = AppTile.icon(path)
         let carried = CGPoint(x: Self.source.x + (Self.drop.x - Self.source.x) * moving, y: Self.source.y + (Self.drop.y - Self.source.y) * moving)
         // After the drop the pointer goes to the switch, or out of the way where there is none.
         let rest = switches ? Self.toggle : CGPoint(x: 150, y: Self.drop.y + 6)
