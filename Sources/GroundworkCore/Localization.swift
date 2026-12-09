@@ -7,7 +7,8 @@ import Foundation
 public enum L10n {
     public static let supportedLanguages = ["en", "ru", "uk"]
 
-    public static let bundle: Bundle = {
+    /// `Groundwork_GroundworkCore.bundle`, with every language.
+    public static let resources: Bundle = {
         let name = "Groundwork_GroundworkCore.bundle"
         // Swift Testing loads the test bundle without telling `Bundle.allBundles`: the bundle this
         // code was loaded from knows where it is.
@@ -15,13 +16,30 @@ public enum L10n {
         guard let bundle = AppBundle.resourceBundle(named: name) ?? Bundle(url: beside) else {
             fatalError("Groundwork's localization resources are missing from the application.")
         }
-        // GROUNDWORK_LANGUAGE=ru draws previews and screenshots in one language, whatever the Mac's.
-        if let language = ProcessInfo.processInfo.environment["GROUNDWORK_LANGUAGE"], supportedLanguages.contains(language),
-           let path = bundle.path(forResource: language, ofType: "lproj"), let only = Bundle(path: path) {
-            return only
-        }
         return bundle
     }()
+
+    /// The `.lproj` of the language Groundwork speaks.
+    public static let bundle: Bundle = {
+        // The language is chosen here, not by Foundation: it matches a bundle's languages against
+        // the main bundle's, and the `groundwork` command of the Homebrew cask is a symlink whose
+        // main bundle is not the app, so every lookup fell back to English.
+        // GROUNDWORK_LANGUAGE=ru draws previews and screenshots in one language, whatever the Mac's;
+        // `swift run` and the tests speak English unless it is set.
+        let chosen = L10n.language(environment: ProcessInfo.processInfo.environment["GROUNDWORK_LANGUAGE"],
+                                   preferred: AppBundle.isPackaged ? Locale.preferredLanguages : ["en"])
+        if let path = resources.path(forResource: chosen, ofType: "lproj"), let only = Bundle(path: path) {
+            return only
+        }
+        return resources
+    }()
+
+    /// The language Groundwork speaks: `GROUNDWORK_LANGUAGE` when it names one of ours, otherwise
+    /// the first of the person's languages that we have, otherwise English.
+    public static func language(environment: String?, preferred: [String]) -> String {
+        if let environment, supportedLanguages.contains(environment) { return environment }
+        return Bundle.preferredLocalizations(from: supportedLanguages, forPreferences: preferred).first ?? "en"
+    }
 
     private final class Marker {}
 

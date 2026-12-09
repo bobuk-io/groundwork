@@ -1,7 +1,7 @@
 import Foundation
 
 /// The steps of one or many fixes, put in the order they run: the person's own steps first, then
-/// one root script (one password), then one Terminal window, then restarts, then places to open.
+/// one root script (one password), then one window of the chosen terminal, then restarts, then places to open.
 public struct Batch: Equatable, Sendable {
     public var own: [Step] = []
     public var root: [String] = []

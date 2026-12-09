@@ -1,10 +1,11 @@
 # Groundwork
 
-A checklist that makes a new Mac ready for code. Open it, look at what it found, press **Fix**
-on what you want, or **Fix all**. Nothing changes until you press a key, and each key says
-which commands it runs.
+A checklist that makes a new Mac ready for code. Open it, look at what it found, untick what
+you want left alone and press **Fix**. Before anything runs, a plan shows every change and
+where it runs: as you, as root after one administrator prompt, in your terminal, or by your
+hand in System Settings. Nothing changes until you press **Run**.
 
-Requires macOS 14 or later.
+In English, Russian and Ukrainian, following the Mac's language. Requires macOS 14 or later.
 
 ## What it checks
 
@@ -14,7 +15,7 @@ Requires macOS 14 or later.
   agent writes.
 - Caches that come back by themselves (package managers, toolchains, simulators, DerivedData,
   local models) are kept out of Time Machine. Code stays in backups.
-- Terminal and your editor are on the Developer Tools list, so programs a build makes skip
+- Your terminal and your editor are on the Developer Tools list, so programs a build makes skip
   the malware scan before they first run. macOS lets only you turn this on: Groundwork opens
   the place and you mark it done.
 
@@ -26,28 +27,51 @@ new documents saved on the Mac, screenshots in `~/Pictures/Screenshots`.
 **Tools**: the Command Line Tools, Homebrew, and your list of formulae and casks (Settings).
 A tool installed another way (mise, cargo, uv) counts as installed.
 
+**Terminal and editor**: choose the terminal you work in (Terminal, iTerm2, Ghostty, WezTerm,
+kitty, Alacritty, agterm) and your editor (VS Code, Cursor, Windsurf, Zed, Sublime Text,
+BBEdit, Nova, Xcode, Emacs, or Neovim, Vim, Helix, micro, nano in the terminal). One not yet
+installed is installed with Homebrew. Steps that ask questions open in the chosen terminal;
+git's `core.editor` and `$EDITOR` in your shell's startup file (zsh, bash or fish) open the
+editor; Finder opens code files (JSON, YAML, Markdown, Python, shell, Swift, JavaScript and
+others) in it.
+
 **Git, SSH and dotfiles**: your name and email in git, `init.defaultBranch=main`,
 `push.autoSetupRemote`, `fetch.prune`, `.DS_Store` in git's global ignore file, an SSH key or
 an SSH agent (1Password, Secretive), GitHub CLI signed in, and your dotfiles repository cloned
 to `~/.dotfiles` with its install script run.
 
-Any check can be skipped: **Fix all** leaves it alone.
+Any check can be unticked: **Fix** leaves it alone, and so does every later run.
 
 ## How fixes run
 
 - As you: `defaults`, `git config`, `tmutil addexclusion`, a line added to a file.
 - As root, once, through macOS's administrator prompt: adding folders to Spotlight's Privacy
   list. Groundwork needs **Full Disk Access** to read that list.
-- In a Terminal window, for steps that ask questions: the Homebrew installer, `brew install`,
-  `ssh-keygen`, `gh auth login`, your dotfiles' install script.
+- In your terminal, for steps that ask questions: the Homebrew installer, `brew install`,
+  `ssh-keygen`, `gh auth login`, your dotfiles' install script. agterm gets a session named
+  Groundwork.
+- By your hand, where macOS lets only you decide: Groundwork opens Developer Tools in System
+  Settings and you mark it done.
 
 ## Command line
 
 ```sh
-/Applications/Groundwork.app/Contents/MacOS/Groundwork --check   # the report; changes nothing
+groundwork --check   # the report; changes nothing (Homebrew links the command)
+/Applications/Groundwork.app/Contents/MacOS/Groundwork --check
 ```
 
 Settings live in `~/.config/groundwork/config.json` (`GROUNDWORK_CONFIG` points elsewhere).
+
+## Install
+
+```sh
+brew install --cask bobuk-io/tap/groundwork
+```
+
+Or download the ZIP from [Releases](https://github.com/bobuk-io/groundwork/releases) and move
+Groundwork.app to `/Applications`. It is signed with a Developer ID and notarized. Update with
+`brew upgrade`, or by replacing the app. To remove it, delete the app and
+`~/.config/groundwork`; nothing it changed on the Mac is undone.
 
 ## Build
 
@@ -57,7 +81,9 @@ swift test
 Scripts/package_app.sh            # build/Groundwork.app
 ```
 
-`--demo` opens the window on a made-up Mac, for screenshots. Shared UI and the release kit
+`--demo` opens the window on a made-up Mac, for screenshots; `GROUNDWORK_LANGUAGE=ru` (or `uk`,
+`en`) picks one language. `Scripts/localize.py` writes the English strings from the code and
+checks the Russian and Ukrainian ones. Shared UI and the release kit
 come from [BobukKit](https://github.com/bobuk-io/BobukKit) (`Vendor/BobukKit`, `Scripts/release`).
 
 ## License

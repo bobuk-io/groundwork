@@ -4,7 +4,7 @@ import Testing
 
 @Suite struct LocalizationTests {
     func table(_ language: String) throws -> [String: String] {
-        let path = try #require(L10n.bundle.path(forResource: language, ofType: "lproj"))
+        let path = try #require(L10n.resources.path(forResource: language, ofType: "lproj"))
         let url = URL(fileURLWithPath: path).appendingPathComponent("Localizable.strings")
         return try #require(NSDictionary(contentsOf: url) as? [String: String])
     }
@@ -24,9 +24,17 @@ import Testing
     }
 
     @Test func aTranslationIsFoundWithItsNumbers() throws {
-        let path = try #require(L10n.bundle.path(forResource: "ru", ofType: "lproj"))
+        let path = try #require(L10n.resources.path(forResource: "ru", ofType: "lproj"))
         let russian = try #require(Bundle(path: path))
         let ready = 11, all = 26
         #expect(String(localized: "\(ready) of \(all) ready", bundle: russian, locale: Locale(identifier: "ru")) == "Готово 11 из 26")
+    }
+
+    @Test func theLanguageIsTheFirstOfThePersonsThatWeHave() {
+        #expect(L10n.language(environment: nil, preferred: ["uk-UA", "en-US"]) == "uk")
+        #expect(L10n.language(environment: nil, preferred: ["de-DE", "ru-RU"]) == "ru")
+        #expect(L10n.language(environment: nil, preferred: ["de-DE"]) == "en")
+        #expect(L10n.language(environment: "ru", preferred: ["en-US"]) == "ru")
+        #expect(L10n.language(environment: "de", preferred: ["uk"]) == "uk")
     }
 }

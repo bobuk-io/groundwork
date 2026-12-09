@@ -46,7 +46,7 @@ public enum Step: Equatable, Sendable {
     /// Shell lines run as root. All the root lines of one fix go together, so macOS asks for the
     /// password once.
     case root(String)
-    /// Shell lines in a Terminal window: steps that ask questions (passwords, sign-ins, sudo).
+    /// Shell lines in a window of the chosen terminal: steps that ask questions (passwords, sign-ins, sudo).
     case terminal(String)
     /// Finder opens these kinds of files (uniform type identifiers) in the app with this bundle id.
     case handler(String, name: String, types: [String])
