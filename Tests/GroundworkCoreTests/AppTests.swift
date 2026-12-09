@@ -34,6 +34,16 @@ import Testing
         #expect(noBrew.state == .blocked("Install Homebrew first: kitty comes from it."))
     }
 
+    @Test func agtermStartsASessionThroughItsControlProgram() {
+        let agterm = TerminalApp.with(id: "agterm")
+        #expect(agterm.control?.arguments(script: "/tmp/a b.command")
+            == ["session", "new", "--command", "/bin/zsh -l '/tmp/a b.command'", "--name", "Groundwork"])
+        #expect(agterm.place(home: "/Users/ada") { $0 == "/Users/ada/Applications/agterm.app" } == "/Users/ada/Applications/agterm.app")
+        let system = FakeSystem()
+        system.folder("/Applications/agterm.app")
+        #expect(InstalledApps.find(system, path: []).terminals["agterm"] == "/Applications/agterm.app")
+    }
+
     @Test func anEditorIsChosenThenInstalled() async {
         let system = FakeSystem()
         let none = await EditorCheck().inspect(Context.fake(system, editorVariable: "nvim"))

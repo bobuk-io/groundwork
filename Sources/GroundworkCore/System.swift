@@ -147,7 +147,18 @@ public struct LiveSystem: System {
             let file = scratch.appendingPathComponent("groundwork-\(UUID().uuidString.prefix(8)).command")
             try SafeFile.write(Data(script.utf8), to: file)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: file.path)
-            return await run("/usr/bin/open", app.openArguments(script: file.path))
+            guard let control = app.control else { return await run("/usr/bin/open", app.openArguments(script: file.path)) }
+            // The app answers its control program only once it is up: open it, then ask for a while.
+            guard let place = app.place(home: home, exists: exists) else { return Run(status: -1, err: "\(app.name) isn't installed.") }
+            let opened = await run("/usr/bin/open", app.openArguments(script: file.path))
+            guard opened.ok else { return opened }
+            var last = Run.failed
+            for _ in 0..<20 {
+                last = await run(place + "/" + control.tool, control.arguments(script: file.path), timeout: 10)
+                if last.ok { return last }
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+            return last
         } catch {
             return Run(status: -1, err: error.localizedDescription)
         }

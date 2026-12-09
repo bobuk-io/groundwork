@@ -30,6 +30,29 @@ public struct TerminalApp: Equatable, Sendable, Identifiable {
     /// `open` arguments that run a script in a new window of it; `{script}` is the script's path.
     public var open: [String]
     public var install: Install?
+    /// A program inside the app that starts a session running a command once the app is up
+    /// (agterm's `agtermctl`): used in place of `open`'s arguments.
+    public var control: Control?
+
+    public struct Control: Equatable, Sendable {
+        /// The program's path inside the app.
+        public var tool: String
+        /// Its arguments; `{command}` is the shell command line that runs the script.
+        public var arguments: [String]
+
+        public func arguments(script: String) -> [String] {
+            arguments.map { $0 == "{command}" ? "/bin/zsh -l " + Shell.quote(script) : $0 }
+        }
+    }
+
+    init(id: String, name: String, bundle: String, open: [String], install: Install?, control: Control? = nil) {
+        self.id = id
+        self.name = name
+        self.bundle = bundle
+        self.open = open
+        self.install = install
+        self.control = control
+    }
 
     public static let all: [TerminalApp] = [
         TerminalApp(id: "terminal", name: "Terminal", bundle: "Terminal.app", open: ["-a", "Terminal", "{script}"], install: nil),
@@ -42,6 +65,9 @@ public struct TerminalApp: Equatable, Sendable, Identifiable {
                     open: ["-na", "kitty", "--args", "/bin/zsh", "-l", "{script}"], install: .cask("kitty")),
         TerminalApp(id: "alacritty", name: "Alacritty", bundle: "Alacritty.app",
                     open: ["-na", "Alacritty", "--args", "-e", "/bin/zsh", "-l", "{script}"], install: .cask("alacritty")),
+        TerminalApp(id: "agterm", name: "agterm", bundle: "agterm.app", open: ["-a", "agterm"], install: .cask("agterm"),
+                    control: Control(tool: "Contents/MacOS/agtermctl",
+                                     arguments: ["session", "new", "--command", "{command}", "--name", "Groundwork"])),
     ]
 
     public static let appleTerminal = all[0]
@@ -52,6 +78,11 @@ public struct TerminalApp: Equatable, Sendable, Identifiable {
 
     public func openArguments(script: String) -> [String] {
         open.map { $0 == "{script}" ? script : $0 }
+    }
+
+    /// Where the app is on a Mac with this home folder.
+    public func place(home: String, exists: (String) -> Bool) -> String? {
+        InstalledApps.places(bundle, home: home).first(where: exists)
     }
 }
 
