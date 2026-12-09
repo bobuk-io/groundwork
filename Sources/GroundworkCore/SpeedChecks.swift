@@ -62,10 +62,12 @@ public struct SpotlightCheck: Check {
         }
         // System Integrity Protection may refuse the kickstart; launchd brings a killed mds back too.
         lines.append("launchctl kickstart -k system/com.apple.metadata.mds 2>/dev/null || killall mds || true")
+        // Root's mdfind sees no index of the person's: ask as them (sudo sets SUDO_USER); an empty
+        // answer counts as nothing left.
         let folders = paths.map(Shell.quote).joined(separator: " ")
-        lines.append("for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do left=0; for f in \(folders); do "
-            + "[ \"$(mdfind -onlyin \"$f\" -count \(Shell.quote(everything)) 2>/dev/null || echo 0)\" -gt 0 ] && left=1; done; "
-            + "[ $left = 0 ] && break; sleep 1; done")
+        lines.append("[ -n \"${SUDO_USER:-}\" ] && for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do left=0; for f in \(folders); do "
+            + "n=$(sudo -u \"$SUDO_USER\" /usr/bin/mdfind -onlyin \"$f\" -count \(Shell.quote(everything)) 2>/dev/null); "
+            + "[ \"${n:-0}\" -gt 0 ] 2>/dev/null && left=1; done; [ $left = 0 ] && break; sleep 1; done; true")
         return lines.joined(separator: "\n")
     }
 }
