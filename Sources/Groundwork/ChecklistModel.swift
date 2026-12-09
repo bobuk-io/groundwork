@@ -1,0 +1,139 @@
+import BobukCore
+import Foundation
+import GroundworkCore
+import Observation
+
+/// The checklist: what every check found, the person's choices, and the fixes running.
+@MainActor @Observable final class ChecklistModel {
+    private(set) var results: [CheckResult] = []
+    private(set) var config: Config
+    private(set) var checking = false
+    /// Checks being fixed now.
+    private(set) var fixing: Set<String> = []
+    /// What the last fix did, a line a part.
+    private(set) var report: [String] = []
+    private(set) var reportFailed = false
+    /// The config file can't be read: nothing is saved until the person fixes it.
+    private(set) var configProblem: String?
+
+    @ObservationIgnored private let system: System
+    @ObservationIgnored private let store: JSONFileStore<Config>
+    @ObservationIgnored private var facts: Facts?
+    @ObservationIgnored private var typing: Task<Void, Never>?
+
+    init(system: System = LiveSystem(), store: JSONFileStore<Config> = Config.store()) {
+        self.system = system
+        self.store = store
+        switch store.load() {
+        case .unreadable(let problem):
+            config = Config()
+            configProblem = problem.localizedDescription
+        case let loaded:
+            config = loaded.value ?? Config()
+        }
+    }
+
+    var needed: [CheckResult] { results.filter(\.fixable) }
+    var busy: Bool { checking || !fixing.isEmpty }
+
+    func results(in group: CheckGroup) -> [CheckResult] {
+        results.filter { $0.check.group == group }
+    }
+
+    /// Every check again; the facts too (Homebrew may have just been installed).
+    func refresh() async {
+        guard !checking else { return }
+        checking = true
+        let context = await Context.gather(system, config: config)
+        facts = context.facts
+        results = await Inspection.run(context)
+        checking = false
+    }
+
+    /// One check again, with the facts already known.
+    func refresh(_ id: String) async {
+        guard let check = Catalog.check(id), let index = results.firstIndex(where: { $0.check.id == id }) else { return }
+        let facts: Facts
+        if let known = self.facts { facts = known } else { facts = await Facts.gather(system) }
+        self.facts = facts
+        let finding = await check.inspect(Context(system: system, config: config, facts: facts))
+        guard results.indices.contains(index), results[index].check.id == id else { return }
+        results[index] = CheckResult(check: check, finding: finding, skipped: config.skipped.contains(id))
+    }
+
+    func fix(_ ids: [String]) async {
+        let chosen = results.filter { ids.contains($0.check.id) && $0.fixable }
+        guard !chosen.isEmpty else { return }
+        fixing.formUnion(chosen.map(\.check.id))
+        let outcome = await Fixer.perform(Batch(chosen.flatMap(\.finding.steps)), on: system)
+        report = outcome.lines
+        reportFailed = outcome.failed
+        fixing.subtract(chosen.map(\.check.id))
+        await refresh()
+    }
+
+    func fixAll() async {
+        await fix(needed.map(\.check.id))
+    }
+
+    /// The steps of a hand-made check: open the place it is done in.
+    func open(_ id: String) async {
+        guard let result = results.first(where: { $0.check.id == id }) else { return }
+        _ = await Fixer.perform(Batch(result.finding.steps), on: system)
+    }
+
+    func setSkipped(_ id: String, _ skipped: Bool) {
+        update { config in
+            if skipped { config.skipped.insert(id) } else { config.skipped.remove(id) }
+        }
+        if let index = results.firstIndex(where: { $0.check.id == id }) { results[index].skipped = skipped }
+    }
+
+    func setAcknowledged(_ id: String, _ done: Bool) {
+        update { config in
+            if done { config.acknowledged.insert(id) } else { config.acknowledged.remove(id) }
+        }
+        Task { await refresh(id) }
+    }
+
+    func value(_ key: String) -> String { config.values[key] ?? "" }
+
+    /// A text typed for a check: saved, and the check looks again once typing pauses.
+    func setValue(_ key: String, _ value: String, for id: String) {
+        update { $0.values[key] = value }
+        typing?.cancel()
+        typing = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            await self?.refresh(id)
+        }
+    }
+
+    func setLists(formulae: [String], casks: [String], folders: [String]) {
+        update { config in
+            config.formulae = formulae
+            config.casks = casks
+            config.extraFolders = folders
+        }
+        // Typed a letter at a time in Settings: the checks look again once typing pauses.
+        typing?.cancel()
+        typing = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(700))
+            guard !Task.isCancelled else { return }
+            await self?.refresh()
+        }
+    }
+
+    private func update(_ change: (inout Config) -> Void) {
+        var next = config
+        change(&next)
+        guard next != config else { return }
+        config = next
+        guard configProblem == nil else { return }
+        do {
+            try store.save(next)
+        } catch {
+            configProblem = error.localizedDescription
+        }
+    }
+}
