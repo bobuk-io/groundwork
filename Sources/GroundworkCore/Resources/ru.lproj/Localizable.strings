@@ -113,6 +113,9 @@
 "Open Settings" = "Открыть Настройки";
 "Not done" = "Не сделано";
 "Why it matters, and what Fix runs" = "Зачем это нужно и что запустит «Исправить»";
+"Drag it into the list in System Settings." = "Перетащите его в список в Системных настройках.";
+"Drag them into the list in System Settings." = "Перетащите их в список в Системных настройках.";
+"Drag %@ into the list in System Settings." = "Перетащите %@ в список в Системных настройках.";
 "Choose…" = "Выбрать…";
 "On this Mac" = "На этом Mac";
 "Not installed: Fix installs it" = "Не установлены: «Исправить» установит";

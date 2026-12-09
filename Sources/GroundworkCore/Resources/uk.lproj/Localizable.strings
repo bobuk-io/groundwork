@@ -113,6 +113,9 @@
 "Open Settings" = "Відкрити Параметри";
 "Not done" = "Не зроблено";
 "Why it matters, and what Fix runs" = "Навіщо це потрібно і що запустить «Виправити»";
+"Drag it into the list in System Settings." = "Перетягніть його до списку в Системних параметрах.";
+"Drag them into the list in System Settings." = "Перетягніть їх до списку в Системних параметрах.";
+"Drag %@ into the list in System Settings." = "Перетягніть %@ до списку в Системних параметрах.";
 "Choose…" = "Обрати…";
 "On this Mac" = "На цьому Mac";
 "Not installed: Fix installs it" = "Не встановлені: «Виправити» встановить";

@@ -343,6 +343,9 @@ struct CheckRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
                 fields
+                if !ready && !result.skipped && !result.finding.apps.isEmpty {
+                    AppTiles(paths: result.finding.apps, tokens: tokens).padding(.top, 4)
+                }
                 if expanded { details }
             }
             Spacer(minLength: 8)
@@ -468,6 +471,43 @@ struct CheckRow: View {
             .buttonStyle(.plain)
             .accessibilityLabel(expanded ? t("Hide details") : t("Show details"))
             .help(expanded ? t("Hide details") : t("Why it matters, and what Fix runs"))
+        }
+    }
+}
+
+/// Apps to drag into a list of System Settings (Full Disk Access, Developer Tools): their icons,
+/// dragged as files, as the lists' own + would pick them.
+struct AppTiles: View {
+    let paths: [String]
+    let tokens: ThemeTokens
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 10) {
+            ForEach(paths, id: \.self) { path in
+                let url = URL(fileURLWithPath: path)
+                let name = FileManager.default.displayName(atPath: path).replacingOccurrences(of: ".app", with: "")
+                HStack(spacing: 6) {
+                    Image(nsImage: NSWorkspace.shared.icon(forFile: path))
+                        .resizable()
+                        .frame(width: 32, height: 32)
+                    Text(name)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(tokens.inkColor)
+                }
+                .padding(.vertical, 4)
+                .padding(.leading, 4)
+                .padding(.trailing, 10)
+                .background(RoundedRectangle(cornerRadius: 8).strokeBorder(tokens.mutedColor.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
+                .contentShape(Rectangle())
+                .onDrag { NSItemProvider(object: url as NSURL) }
+                .onHover { inside in if inside { NSCursor.openHand.push() } else { NSCursor.pop() } }
+                .help(t("Drag \(name) into the list in System Settings."))
+                .accessibilityLabel(name)
+            }
+            Text(paths.count == 1 ? t("Drag it into the list in System Settings.") : t("Drag them into the list in System Settings."))
+                .font(.system(size: 11))
+                .foregroundStyle(tokens.mutedColor)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 }

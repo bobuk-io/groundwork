@@ -1,3 +1,4 @@
+import BobukCore
 import Foundation
 
 public enum CheckGroup: String, CaseIterable, Codable, Sendable {
@@ -60,10 +61,14 @@ public enum Step: Equatable, Sendable {
 public struct Finding: Equatable, Sendable {
     public var state: CheckState
     public var steps: [Step]
+    /// Apps (paths of `.app` bundles) the person drags into the list of System Settings that an
+    /// `.open` step shows: Full Disk Access, Developer Tools. The window offers their icons to drag.
+    public var apps: [String]
 
-    public init(_ state: CheckState, steps: [Step] = []) {
+    public init(_ state: CheckState, steps: [Step] = [], apps: [String] = []) {
         self.state = state
         self.steps = steps
+        self.apps = apps
     }
 }
 
@@ -139,9 +144,12 @@ public struct Facts: Equatable, Sendable {
     /// What `$EDITOR` is in the login shell, empty when it isn't set.
     public var editorVariable: String
     public var apps: InstalledApps
+    /// Groundwork.app itself; nil for `swift run` and the tests.
+    public var groundwork: String?
 
     public init(developerTools: Bool, brew: String?, path: [String] = [], shell: String = "/bin/zsh", editorVariable: String = "",
-                apps: InstalledApps = InstalledApps()) {
+                apps: InstalledApps = InstalledApps(), groundwork: String? = nil) {
+        self.groundwork = groundwork
         self.developerTools = developerTools
         self.brew = brew
         self.path = path
@@ -158,7 +166,8 @@ public struct Facts: Equatable, Sendable {
         let environment = await loginEnvironment(system, shell: shell)
         let path = (environment["PATH"] ?? "").split(separator: ":").map(String.init).filter { $0.hasPrefix("/") }
         return Facts(developerTools: tools.ok && !tools.text.isEmpty, brew: brewPlaces.first(where: system.exists), path: path,
-                     shell: shell, editorVariable: environment["EDITOR"] ?? "", apps: InstalledApps.find(system, path: path))
+                     shell: shell, editorVariable: environment["EDITOR"] ?? "", apps: InstalledApps.find(system, path: path),
+                     groundwork: AppBundle.applicationURL?.path)
     }
 
     static var loginShell: String {

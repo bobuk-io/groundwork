@@ -58,6 +58,22 @@ import Testing
         let finding = await SpotlightCheck().inspect(.fake(system))
         guard case .blocked = finding.state else { Issue.record("\(finding.state)"); return }
         #expect(finding.steps == [.open(Settings.fullDiskAccess)])
+        #expect(finding.apps.isEmpty)
+        // The packaged app offers itself to drag into the list.
+        let app = await SpotlightCheck().inspect(.fake(system, groundwork: "/Applications/Groundwork.app"))
+        #expect(app.apps == ["/Applications/Groundwork.app"])
+    }
+
+    @Test func developerToolsOffersTheTerminalAndTheEditorAppToDrag() async {
+        let system = FakeSystem()
+        var config = Config()
+        config.values = ["terminal": "ghostty", "editor": "zed"]
+        let apps = InstalledApps(terminals: ["terminal": "/System/Applications/Utilities/Terminal.app", "ghostty": "/Applications/Ghostty.app"],
+                                 editors: ["zed": "/Applications/Zed.app", "vim": "/usr/bin/vim"])
+        #expect(await DeveloperToolsCheck().inspect(.fake(system, config: config, apps: apps)).apps == ["/Applications/Ghostty.app", "/Applications/Zed.app"])
+        // A terminal editor is no app; a terminal not installed falls back to Terminal.
+        config.values = ["terminal": "kitty", "editor": "vim"]
+        #expect(await DeveloperToolsCheck().inspect(.fake(system, config: config, apps: apps)).apps == ["/System/Applications/Utilities/Terminal.app"])
     }
 
     @Test func spotlightAddsOnlyTheFoldersMissingFromItsList() async throws {

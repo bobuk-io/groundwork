@@ -32,7 +32,7 @@ public struct SpotlightCheck: Check {
             excluded = Self.exclusions(data)
         case .failure(.denied):
             return Finding(.blocked(L10n.string("Groundwork needs Full Disk Access to read Spotlight's Privacy list: turn it on for Groundwork, then check again.")),
-                           steps: [.open(Settings.fullDiskAccess)])
+                           steps: [.open(Settings.fullDiskAccess)], apps: context.facts.groundwork.map { [$0] } ?? [])
         case .failure(let problem):
             return Finding(.blocked(L10n.string("Spotlight's Privacy list can't be read (\(problem)).")))
         }
@@ -114,6 +114,16 @@ public struct DeveloperToolsCheck: Check {
     public func inspect(_ context: Context) async -> Finding {
         if context.config.acknowledged.contains(id) { return Finding(.ok(L10n.string("Marked done."))) }
         return Finding(.manual(L10n.string("Turn on your terminal and your editor in Privacy & Security → Developer Tools, then mark it done.")),
-                       steps: [.run("/usr/sbin/spctl", ["developer-mode", "enable-terminal"]), .open(Settings.developerTools)])
+                       steps: [.run("/usr/sbin/spctl", ["developer-mode", "enable-terminal"]), .open(Settings.developerTools)],
+                       apps: Self.apps(context))
+    }
+
+    /// The chosen terminal and the editor, when it is an app: what goes on the list.
+    static func apps(_ context: Context) -> [String] {
+        let terminal = context.facts.apps.terminals[context.terminal.id]
+        let editor = context.config.editor.flatMap { context.facts.apps.editors[$0.id] }
+        var apps: [String] = []
+        for path in [terminal, editor].compactMap({ $0 }) where path.hasSuffix(".app") && !apps.contains(path) { apps.append(path) }
+        return apps
     }
 }

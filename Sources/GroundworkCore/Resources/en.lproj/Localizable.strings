@@ -113,6 +113,9 @@
 "Open Settings" = "Open Settings";
 "Not done" = "Not done";
 "Why it matters, and what Fix runs" = "Why it matters, and what Fix runs";
+"Drag it into the list in System Settings." = "Drag it into the list in System Settings.";
+"Drag them into the list in System Settings." = "Drag them into the list in System Settings.";
+"Drag %@ into the list in System Settings." = "Drag %@ into the list in System Settings.";
 "Choose…" = "Choose…";
 "On this Mac" = "On this Mac";
 "Not installed: Fix installs it" = "Not installed: Fix installs it";
