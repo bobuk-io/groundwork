@@ -1,13 +1,14 @@
 import Foundation
 
 public enum CheckGroup: String, CaseIterable, Codable, Sendable {
-    case speed, macos, tools, git
+    case speed, macos, tools, apps, git
 
     public var title: String {
         switch self {
         case .speed: "Speed"
         case .macos: "macOS for code"
         case .tools: "Tools"
+        case .apps: "Terminal and editor"
         case .git: "Git, SSH and dotfiles"
         }
     }
@@ -47,6 +48,8 @@ public enum Step: Equatable, Sendable {
     case root(String)
     /// Shell lines in a Terminal window: steps that ask questions (passwords, sign-ins, sudo).
     case terminal(String)
+    /// Finder opens these kinds of files (uniform type identifiers) in the app with this bundle id.
+    case handler(String, name: String, types: [String])
     /// A place to open: a pane of System Settings, a web page.
     case open(String)
     /// A process to restart once everything else is done, so a setting takes effect (Finder).
@@ -69,11 +72,24 @@ public struct Field: Equatable, Sendable {
     public var key: String
     public var label: String
     public var placeholder: String
+    /// A choice from a list (id, name) in place of a typed text.
+    public var options: [Option]
 
-    public init(key: String, label: String, placeholder: String = "") {
+    public struct Option: Equatable, Sendable, Identifiable {
+        public var id: String
+        public var name: String
+
+        public init(id: String, name: String) {
+            self.id = id
+            self.name = name
+        }
+    }
+
+    public init(key: String, label: String, placeholder: String = "", options: [Option] = []) {
         self.key = key
         self.label = label
         self.placeholder = placeholder
+        self.options = options
     }
 }
 
@@ -118,27 +134,48 @@ public struct Facts: Equatable, Sendable {
     public var brew: String?
     /// Where the person's login shell finds programs: tools come from Homebrew, mise, cargo, uv…
     public var path: [String]
+    /// The login shell: `/bin/zsh`, `/opt/homebrew/bin/fish`…
+    public var shell: String
+    /// What `$EDITOR` is in the login shell, empty when it isn't set.
+    public var editorVariable: String
+    public var apps: InstalledApps
 
-    public init(developerTools: Bool, brew: String?, path: [String] = []) {
+    public init(developerTools: Bool, brew: String?, path: [String] = [], shell: String = "/bin/zsh", editorVariable: String = "",
+                apps: InstalledApps = InstalledApps()) {
         self.developerTools = developerTools
         self.brew = brew
         self.path = path
+        self.shell = shell
+        self.editorVariable = editorVariable
+        self.apps = apps
     }
 
     public static let brewPlaces = ["/opt/homebrew/bin/brew", "/usr/local/bin/brew"]
 
     public static func gather(_ system: System) async -> Facts {
         let tools = await system.run("/usr/bin/xcode-select", ["-p"])
-        return Facts(developerTools: tools.ok && !tools.text.isEmpty, brew: brewPlaces.first(where: system.exists),
-                     path: await loginPath(system))
+        let shell = loginShell
+        let environment = await loginEnvironment(system, shell: shell)
+        let path = (environment["PATH"] ?? "").split(separator: ":").map(String.init).filter { $0.hasPrefix("/") }
+        return Facts(developerTools: tools.ok && !tools.text.isEmpty, brew: brewPlaces.first(where: system.exists), path: path,
+                     shell: shell, editorVariable: environment["EDITOR"] ?? "", apps: InstalledApps.find(system, path: path))
     }
 
-    /// `printenv` is a program: its answer reads the same in zsh, bash and fish.
-    static func loginPath(_ system: System) async -> [String] {
-        let shell = ProcessInfo.processInfo.environment["SHELL"].flatMap { $0.isEmpty ? nil : $0 } ?? "/bin/zsh"
-        let answer = await system.run(shell, ["-l", "-c", "printenv PATH"], timeout: 10)
-        let line = answer.out.split(whereSeparator: \.isNewline).last.map(String.init) ?? ""
-        return line.split(separator: ":").map(String.init).filter { $0.hasPrefix("/") }
+    static var loginShell: String {
+        ProcessInfo.processInfo.environment["SHELL"].flatMap { $0.isEmpty ? nil : $0 } ?? "/bin/zsh"
+    }
+
+    /// `env` is a program: its answer reads the same in zsh, bash and fish. A profile may print its
+    /// own lines first; the last line of a name wins.
+    static func loginEnvironment(_ system: System, shell: String) async -> [String: String] {
+        let answer = await system.run(shell, ["-l", "-c", "/usr/bin/env"], timeout: 10)
+        var found: [String: String] = [:]
+        for line in answer.out.split(whereSeparator: \.isNewline) {
+            guard let equals = line.firstIndex(of: "=") else { continue }
+            let name = String(line[..<equals])
+            if name == "PATH" || name == "EDITOR" { found[name] = String(line[line.index(after: equals)...]) }
+        }
+        return found
     }
 
     /// A program the person's shell would run, wherever it came from.

@@ -13,6 +13,9 @@ final class FakeSystem: System, @unchecked Sendable {
     private(set) var adminScripts: [String] = []
     private(set) var terminalScripts: [String] = []
     private(set) var opened: [String] = []
+    private(set) var terminalApps: [String] = []
+    /// Finder's app (bundle id) for each kind of file.
+    private var handlers: [String: String] = [:]
     var adminAnswer = Run(status: 0)
 
     init(home: String = "/Users/ada") {
@@ -77,9 +80,25 @@ final class FakeSystem: System, @unchecked Sendable {
         }
     }
 
-    func runInTerminal(_ script: String) async -> Run {
-        lock.withLock { terminalScripts.append(script) }
+    func runInTerminal(_ script: String, app: TerminalApp) async -> Run {
+        lock.withLock {
+            terminalScripts.append(script)
+            terminalApps.append(app.id)
+        }
         return Run(status: 0)
+    }
+
+    func handler(_ type: String, _ bundleID: String) {
+        lock.withLock { handlers[type] = bundleID }
+    }
+
+    func defaultApp(for type: String) -> String? {
+        lock.withLock { handlers[type] }
+    }
+
+    func setDefaultApp(_ bundleID: String, for type: String) -> Bool {
+        lock.withLock { handlers[type] = bundleID }
+        return true
     }
 
     func open(_ url: String) async -> Run {
@@ -90,7 +109,9 @@ final class FakeSystem: System, @unchecked Sendable {
 
 extension Context {
     static func fake(_ system: FakeSystem, config: Config = Config(), tools: Bool = true, brew: String? = "/opt/homebrew/bin/brew",
-                     path: [String] = []) -> Context {
-        Context(system: system, config: config, facts: Facts(developerTools: tools, brew: brew, path: path))
+                     path: [String] = [], shell: String = "/bin/zsh", editorVariable: String = "",
+                     apps: InstalledApps = InstalledApps()) -> Context {
+        Context(system: system, config: config, facts: Facts(developerTools: tools, brew: brew, path: path, shell: shell,
+                                                             editorVariable: editorVariable, apps: apps))
     }
 }

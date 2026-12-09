@@ -3,12 +3,14 @@ import PackageDescription
 
 let package = Package(
     name: "Groundwork",
+    defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     dependencies: [.package(path: "Vendor/BobukKit")],
     targets: [
         // Pure logic: the checks, what they find and the steps that fix it. No AppKit.
         .target(name: "GroundworkCore", dependencies: [.product(name: "BobukCore", package: "BobukKit")],
                 path: "Sources/GroundworkCore",
+                resources: [.process("Resources")],
                 swiftSettings: [.swiftLanguageMode(.v5)]),
         // The checklist window, Settings and `--check` for a terminal.
         .executableTarget(name: "Groundwork", dependencies: ["GroundworkCore",

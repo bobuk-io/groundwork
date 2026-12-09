@@ -13,8 +13,7 @@ import SwiftUI
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     /// `--demo`: a made-up Mac and a throwaway config, for screenshots.
     private let model = CommandLine.arguments.contains("--demo")
-        ? ChecklistModel(system: DemoSystem(), store: Config.store(AppPaths(supportFolder: "Groundwork", overrideVariable: "GROUNDWORK_DEMO",
-                                                                            environment: ["GROUNDWORK_DEMO": NSTemporaryDirectory() + "groundwork-demo.json"])))
+        ? ChecklistModel.demo(file: URL(fileURLWithPath: NSTemporaryDirectory() + "groundwork-demo.json"))
         : ChecklistModel()
     private var checklist: HostedWindowController!
     private var settings: HostedWindowController!
@@ -30,7 +29,7 @@ import SwiftUI
             return window
         }, rootView: { [model] in ChecklistView(model: model, theme: theme) })
         settings = HostedWindowController(frameName: "Settings", window: {
-            let size = ChromeMetrics.windowSize(forBody: NSSize(width: 480, height: 600))
+            let size = ChromeMetrics.windowSize(forBody: NSSize(width: 480, height: 680))
             let window = ChromeWindow(contentRect: NSRect(origin: .zero, size: size), theme: theme, resizable: false, showsTitle: true)
             window.title = "Settings"
             return window

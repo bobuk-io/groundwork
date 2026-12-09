@@ -2,6 +2,8 @@ import BobukUI
 import GroundworkCore
 import SwiftUI
 
+private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
+
 /// The lists the checks work from, and the appearance.
 struct SettingsView: View {
     @Bindable var model: ChecklistModel
@@ -21,31 +23,39 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
+                LabeledContent(t("Terminal")) { ChoicePicker(field: TerminalCheck().fields[0], model: model, checkID: TerminalCheck().id) }
+                LabeledContent(t("Editor")) { ChoicePicker(field: EditorCheck().fields[0], model: model, checkID: EditorCheck().id) }
+            } header: {
+                Text(t("Terminal and editor"))
+            } footer: {
+                Text(t("Steps that ask questions open in your terminal. Git, $EDITOR and Finder open your editor."))
+            }
+            Section {
                 editor($formulae, height: 110)
             } header: {
-                Text("Homebrew formulae")
+                Text(t("Homebrew formulae"))
             } footer: {
-                Text("One a line. A tool installed another way (mise, cargo, uv) counts as installed.")
+                Text(t("One a line. A tool installed another way (mise, cargo, uv) counts as installed."))
             }
             Section {
                 editor($casks, height: 70)
             } header: {
-                Text("Homebrew casks (apps)")
+                Text(t("Homebrew casks (apps)"))
             }
             Section {
                 editor($folders, height: 70)
             } header: {
-                Text("More folders to keep out of Spotlight")
+                Text(t("More folders to keep out of Spotlight"))
             } footer: {
-                Text("One a line, like ~/Recordings. Groundwork already knows code folders, caches, agents, editors and browsers.")
+                Text(t("One a line, like ~/Recordings. Groundwork already knows code folders, caches, agents, editors and browsers."))
             }
-            Section("Appearance") {
+            Section(t("Appearance")) {
                 ThemeSettingsFormRows(theme: theme)
             }
         }
         .formStyle(.grouped)
         .frame(width: 480)
-        .frame(minHeight: 560)
+        .frame(minHeight: 640)
         .themedSurface(theme)
         .onDisappear(perform: save)
         .onChange(of: formulae) { save() }

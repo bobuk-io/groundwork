@@ -12,7 +12,7 @@ public struct Batch: Equatable, Sendable {
     public init(_ steps: [Step]) {
         for step in steps {
             switch step {
-            case .run, .append: own.append(step)
+            case .run, .append, .handler: own.append(step)
             case .root(let lines): root.append(lines)
             case .terminal(let lines): terminal.append(lines)
             case .restart(let name): if !restarts.contains(name) { restarts.append(name) }
@@ -35,6 +35,8 @@ public struct Batch: Equatable, Sendable {
         return (["#!/bin/zsh -l", "failed=0", "clear", "echo 'Groundwork: the steps that need you.'", "echo"] + parts + [
             "echo",
             "if [ $failed = 0 ]; then echo 'Done. Back in Groundwork, press Check again.'; else echo 'Something failed: see above. Back in Groundwork, press Check again.'; fi",
+            // Ghostty, kitty and the like close the window when the script ends.
+            "read -k 1 -s '?Press any key to close this window.'",
         ]).joined(separator: "\n")
     }
 }
@@ -51,7 +53,7 @@ public struct FixReport: Equatable, Sendable {
 }
 
 public enum Fixer {
-    public static func perform(_ batch: Batch, on system: System) async -> FixReport {
+    public static func perform(_ batch: Batch, on system: System, terminal: TerminalApp = .appleTerminal) async -> FixReport {
         var report = FixReport()
         for step in batch.own {
             switch step {
@@ -70,6 +72,13 @@ public enum Fixer {
                 } catch {
                     report.say("✗ \(system.tilde(path)): \(error.localizedDescription)", failed: true)
                 }
+            case .handler(let bundleID, let name, let types):
+                let refused = types.filter { !system.setDefaultApp(bundleID, for: $0) }
+                if refused.isEmpty {
+                    report.say("✓ code files open in \(name)")
+                } else {
+                    report.say("✗ \(name) for \(refused.joined(separator: ", "))", failed: true)
+                }
             default:
                 break
             }
@@ -85,8 +94,8 @@ public enum Fixer {
             }
         }
         if let script = batch.terminalScript {
-            let result = await system.runInTerminal(script)
-            report.say(result.ok ? "→ Terminal has the steps that need you" : "✗ Terminal didn't open: \(firstLine(result.err) ?? "")",
+            let result = await system.runInTerminal(script, app: terminal)
+            report.say(result.ok ? "→ \(terminal.name) has the steps that need you" : "✗ \(terminal.name) didn't open: \(firstLine(result.err) ?? "")",
                        failed: !result.ok)
         }
         for name in batch.restarts {

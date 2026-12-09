@@ -15,6 +15,8 @@ import Observation
     private(set) var reportFailed = false
     /// The config file can't be read: nothing is saved until the person fixes it.
     private(set) var configProblem: String?
+    /// The terminals and editors on this Mac, for the pickers.
+    private(set) var apps = InstalledApps()
 
     @ObservationIgnored private let system: System
     @ObservationIgnored private let store: JSONFileStore<Config>
@@ -33,8 +35,39 @@ import Observation
         }
     }
 
+    /// A made-up Mac for screenshots (`--demo`), with a fresh config in `file`: Ghostty and Zed chosen.
+    static func demo(file: URL) -> ChecklistModel {
+        let store = JSONFileStore<Config>(url: file) { Config() }
+        try? store.save(Config(values: [Config.terminalKey: "ghostty", Config.editorKey: "zed"]))
+        return ChecklistModel(system: DemoSystem(), store: store)
+    }
+
     var needed: [CheckResult] { results.filter(\.fixable) }
     var busy: Bool { checking || !fixing.isEmpty }
+
+    /// Laid: all set, or nothing to do by the person's settings.
+    static func isReady(_ result: CheckResult) -> Bool {
+        switch result.finding.state {
+        case .ok, .off: true
+        default: false
+        }
+    }
+
+    var readyCount: Int { results.filter(Self.isReady).count }
+    /// What is left: not ready, skipped or not.
+    var toDo: [CheckResult] { results.filter { !Self.isReady($0) } }
+    var toDoCount: Int { results.filter { !Self.isReady($0) && !$0.skipped }.count }
+
+    /// Where the steps that ask questions go.
+    var terminal: TerminalApp {
+        guard let facts else { return .appleTerminal }
+        return Context(system: system, config: config, facts: facts).terminal
+    }
+
+    /// The checks a fix of these would change, in the window's order.
+    func plan(_ ids: [String]) -> [CheckResult] {
+        results.filter { ids.contains($0.check.id) && $0.fixable }
+    }
 
     func results(in group: CheckGroup) -> [CheckResult] {
         results.filter { $0.check.group == group }
@@ -46,26 +79,35 @@ import Observation
         checking = true
         let context = await Context.gather(system, config: config)
         facts = context.facts
+        apps = context.facts.apps
         results = await Inspection.run(context)
         checking = false
     }
 
     /// One check again, with the facts already known.
     func refresh(_ id: String) async {
-        guard let check = Catalog.check(id), let index = results.firstIndex(where: { $0.check.id == id }) else { return }
+        await refresh(ids: [id])
+    }
+
+    /// Some checks again, with the facts already known.
+    func refresh(ids: [String]) async {
         let facts: Facts
         if let known = self.facts { facts = known } else { facts = await Facts.gather(system) }
         self.facts = facts
-        let finding = await check.inspect(Context(system: system, config: config, facts: facts))
-        guard results.indices.contains(index), results[index].check.id == id else { return }
-        results[index] = CheckResult(check: check, finding: finding, skipped: config.skipped.contains(id))
+        apps = facts.apps
+        let checks = ids.compactMap(Catalog.check)
+        let found = await Inspection.run(Context(system: system, config: config, facts: facts), checks: checks)
+        for result in found {
+            guard let index = results.firstIndex(where: { $0.check.id == result.check.id }) else { continue }
+            results[index] = result
+        }
     }
 
     func fix(_ ids: [String]) async {
         let chosen = results.filter { ids.contains($0.check.id) && $0.fixable }
         guard !chosen.isEmpty else { return }
         fixing.formUnion(chosen.map(\.check.id))
-        let outcome = await Fixer.perform(Batch(chosen.flatMap(\.finding.steps)), on: system)
+        let outcome = await Fixer.perform(Batch(chosen.flatMap(\.finding.steps)), on: system, terminal: terminal)
         report = outcome.lines
         reportFailed = outcome.failed
         fixing.subtract(chosen.map(\.check.id))
@@ -79,7 +121,7 @@ import Observation
     /// The steps of a hand-made check: open the place it is done in.
     func open(_ id: String) async {
         guard let result = results.first(where: { $0.check.id == id }) else { return }
-        _ = await Fixer.perform(Batch(result.finding.steps), on: system)
+        _ = await Fixer.perform(Batch(result.finding.steps), on: system, terminal: terminal)
     }
 
     func setSkipped(_ id: String, _ skipped: Bool) {
@@ -107,6 +149,14 @@ import Observation
             guard !Task.isCancelled else { return }
             await self?.refresh(id)
         }
+    }
+
+    /// A choice from a list (the terminal, the editor): the checks of its group depend on it.
+    func choose(_ key: String, _ value: String, for id: String) {
+        update { $0.values[key] = value }
+        guard let group = Catalog.check(id)?.group else { return }
+        let ids = Catalog.all.filter { $0.group == group }.map(\.id)
+        Task { await refresh(ids: ids) }
     }
 
     func setLists(formulae: [String], casks: [String], folders: [String]) {

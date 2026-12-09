@@ -6,6 +6,7 @@ public enum Catalog {
         SpotlightCheck(), TimeMachineCheck(), DeveloperToolsCheck(),
     ] + MacDefaults.all + [
         CommandLineToolsCheck(), HomebrewCheck(), BrewPackagesCheck(),
+        TerminalCheck(), EditorCheck(), EditorShellCheck(), CodeFilesCheck(),
         GitIdentityCheck(), GitDefaultsCheck(), GitIgnoreCheck(), SSHKeyCheck(), GitHubCLICheck(), DotfilesCheck(),
     ]
 

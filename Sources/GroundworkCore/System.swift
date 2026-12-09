@@ -1,4 +1,5 @@
 import BobukCore
+import CoreServices
 import Foundation
 
 /// What a program said when it ended.
@@ -37,9 +38,13 @@ public protocol System: Sendable {
     func append(_ text: String, to path: String) throws
     /// A shell script run once as root; macOS asks for the administrator's password.
     func runAsAdmin(_ script: String) async -> Run
-    /// A shell script in a new Terminal window, for steps that ask questions (passwords, logins).
-    func runInTerminal(_ script: String) async -> Run
+    /// A shell script in a new window of the person's terminal, for steps that ask questions
+    /// (passwords, logins).
+    func runInTerminal(_ script: String, app: TerminalApp) async -> Run
     func open(_ url: String) async -> Run
+    /// The bundle id of the app Finder opens this kind of file (a uniform type identifier) in.
+    func defaultApp(for type: String) -> String?
+    func setDefaultApp(_ bundleID: String, for type: String) -> Bool
 }
 
 public extension System {
@@ -136,13 +141,13 @@ public struct LiveSystem: System {
         return await run("/usr/bin/osascript", ["-e", source], timeout: 900)
     }
 
-    public func runInTerminal(_ script: String) async -> Run {
+    public func runInTerminal(_ script: String, app: TerminalApp) async -> Run {
         do {
             try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
             let file = scratch.appendingPathComponent("groundwork-\(UUID().uuidString.prefix(8)).command")
             try SafeFile.write(Data(script.utf8), to: file)
             try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: file.path)
-            return await run("/usr/bin/open", ["-a", "Terminal", file.path])
+            return await run("/usr/bin/open", app.openArguments(script: file.path))
         } catch {
             return Run(status: -1, err: error.localizedDescription)
         }
@@ -151,4 +156,34 @@ public struct LiveSystem: System {
     public func open(_ url: String) async -> Run {
         await run("/usr/bin/open", [url])
     }
+
+    public func defaultApp(for type: String) -> String? {
+        LaunchServices.handler(type)
+    }
+
+    public func setDefaultApp(_ bundleID: String, for type: String) -> Bool {
+        LaunchServices.setHandler(bundleID, type)
+    }
 }
+
+/// Launch Services' own calls: deprecated since macOS 12 in favour of NSWorkspace, which is AppKit
+/// and asks the person about each type; these still work and stay quiet. The protocol keeps the
+/// deprecation warnings at this one place.
+private protocol HandlerCalls {
+    func handler(_ type: String) -> String?
+    func setHandler(_ bundleID: String, _ type: String) -> Bool
+}
+
+private struct LaunchServicesCalls: HandlerCalls {
+    @available(macOS, deprecated: 12)
+    func handler(_ type: String) -> String? {
+        LSCopyDefaultRoleHandlerForContentType(type as CFString, .all)?.takeRetainedValue() as String?
+    }
+
+    @available(macOS, deprecated: 12)
+    func setHandler(_ bundleID: String, _ type: String) -> Bool {
+        LSSetDefaultRoleHandlerForContentType(type as CFString, .all, bundleID as CFString) == noErr
+    }
+}
+
+private let LaunchServices: any HandlerCalls = LaunchServicesCalls()
