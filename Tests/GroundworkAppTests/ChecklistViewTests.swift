@@ -60,6 +60,11 @@ import Testing
             try await draw(PlanSheet(plan: Plan(ids: model.needed.map(\.check.id)), model: model, tokens: theme.tokens,
                                      palette: theme.pickerPalette, close: {}),
                            "plan", dark: dark, size: NSSize(width: 600, height: 620))
+            let apps = ["/System/Applications/Utilities/Terminal.app"]
+            for phase in dark ? [0.85] : [0.05, 0.3, 0.52, 0.66, 0.85] {
+                let guide = DragGuideView(apps: apps, list: "Full Disk Access", tokens: theme.tokens, phase: phase)
+                try await draw(guide, "guide-\(Int(phase * 100))", dark: dark, size: NSHostingView(rootView: guide).fittingSize)
+            }
         }
     }
 }

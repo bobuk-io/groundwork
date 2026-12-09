@@ -24,7 +24,7 @@
 - The terminal and editor the person chose (`Config.values["terminal"]`, `["editor"]`) are in
   `Apps.swift`; `.terminal` steps open in the chosen terminal (`TerminalApp`), agterm through
   `agtermctl` once the app is up.
-- Design: `docs/design.md` (the brief: punch list, brick wall, plan sheet before any change).
+- Design: `docs/design.md` (the brief: punch list, brick wall, plan sheet before any change). The only animation is the drag guide beside System Settings (`DragGuide.swift`), on the owner's request.
 - Tests use temporary config (`TemporaryDirectory`, `GROUNDWORK_CONFIG`), never
   `~/.config/groundwork`.
 - Releases use the shared kit (`Scripts/release/README.md`), like every bobuk-io app. Never

@@ -360,6 +360,19 @@ struct CheckRow: View {
         }
     }
 
+    /// Opens the place in System Settings; when an app goes on a list there, the guide beside it
+    /// shows how and has the icons to drag. Back in Groundwork, the check runs again.
+    private func openSettings() {
+        let finding = result.finding
+        Task {
+            await model.open(id)
+            guard !finding.apps.isEmpty else { return }
+            DragGuide.shared.show(apps: finding.apps, list: DragGuide.list(for: finding.steps), theme: .groundwork) { [model, id] in
+                Task { await model.refresh(id) }
+            }
+        }
+    }
+
     /// In or out of the next Fix; a mark when there is nothing to choose.
     @ViewBuilder private var lead: some View {
         if !ready {
@@ -445,12 +458,12 @@ struct CheckRow: View {
                 } else {
                     switch state {
                     case .manual:
-                        Button(t("Open")) { Task { await model.open(id) } }
+                        Button(t("Open")) { openSettings() }
                             .buttonStyle(QuietButtonStyle(palette: palette, height: 24))
                         Button(t("Mark done")) { model.setAcknowledged(id, true) }
                             .buttonStyle(QuietButtonStyle(palette: palette, prominent: true, height: 24))
                     case .blocked where !result.finding.steps.isEmpty:
-                        Button(t("Open Settings")) { Task { await model.open(id) } }
+                        Button(t("Open Settings")) { openSettings() }
                             .buttonStyle(QuietButtonStyle(palette: palette, height: 24))
                     case .ok where model.config.acknowledged.contains(id):
                         Button(t("Not done")) { model.setAcknowledged(id, false) }
@@ -483,27 +496,7 @@ struct AppTiles: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 10) {
-            ForEach(paths, id: \.self) { path in
-                let url = URL(fileURLWithPath: path)
-                let name = FileManager.default.displayName(atPath: path).replacingOccurrences(of: ".app", with: "")
-                HStack(spacing: 6) {
-                    Image(nsImage: NSWorkspace.shared.icon(forFile: path))
-                        .resizable()
-                        .frame(width: 32, height: 32)
-                    Text(name)
-                        .font(.system(size: 12, weight: .medium))
-                        .foregroundStyle(tokens.inkColor)
-                }
-                .padding(.vertical, 4)
-                .padding(.leading, 4)
-                .padding(.trailing, 10)
-                .background(RoundedRectangle(cornerRadius: 8).strokeBorder(tokens.mutedColor.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [3, 3])))
-                .contentShape(Rectangle())
-                .onDrag { NSItemProvider(object: url as NSURL) }
-                .onHover { inside in if inside { NSCursor.openHand.push() } else { NSCursor.pop() } }
-                .help(t("Drag \(name) into the list in System Settings."))
-                .accessibilityLabel(name)
-            }
+            ForEach(paths, id: \.self) { AppTile(path: $0, tokens: tokens) }
             Text(paths.count == 1 ? t("Drag it into the list in System Settings.") : t("Drag them into the list in System Settings."))
                 .font(.system(size: 11))
                 .foregroundStyle(tokens.mutedColor)

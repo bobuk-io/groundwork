@@ -115,7 +115,6 @@
 "Why it matters, and what Fix runs" = "Зачем это нужно и что запустит «Исправить»";
 "Drag it into the list in System Settings." = "Перетащите его в список в Системных настройках.";
 "Drag them into the list in System Settings." = "Перетащите их в список в Системных настройках.";
-"Drag %@ into the list in System Settings." = "Перетащите %@ в список в Системных настройках.";
 "Choose…" = "Выбрать…";
 "On this Mac" = "На этом Mac";
 "Not installed: Fix installs it" = "Не установлены: «Исправить» установит";
@@ -154,6 +153,16 @@
 "Not in iCloud Drive unless you choose it." = "А не в iCloud Drive, если вы сами его не выберете.";
 "Screenshots in ~/Pictures/Screenshots" = "Снимки экрана в ~/Pictures/Screenshots";
 "Not on the Desktop, between your files." = "А не на рабочем столе среди ваших файлов.";
+
+/* DragGuide.swift */
+"Full Disk Access" = "Полный доступ к диску";
+"Developer Tools" = "Инструменты разработчика";
+"The list" = "Список";
+"Back in Groundwork, it checks again. Esc closes this." = "Вернитесь в Groundwork — он проверит снова. Esc закрывает эту подсказку.";
+"Drag the icon into the list, then switch it on." = "Перетащите значок в список и включите его.";
+"Drag the icons into the list, then switch them on." = "Перетащите значки в список и включите их.";
+"Drag %@ into the list in System Settings." = "Перетащите %@ в список в Системных настройках.";
+"The icon is dragged into the list and switched on." = "Значок перетаскивают в список и включают.";
 
 /* Fixer.swift */
 "Groundwork: the steps that need you." = "Groundwork: шаги, для которых нужны вы.";

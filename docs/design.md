@@ -57,7 +57,12 @@ identity lives in the composition and one motif.
   muted = skipped, off, waiting; danger = failed.
 - Where a step runs is a badge: person (as you), lock (administrator, one password), terminal
   (Terminal window), arrow (restart). Same badges in rows, details and the plan sheet.
-- Motion: none. BobukKit apps animate only the chrome's color fade.
+- Motion: none, with one exception the owner asked for: the drag guide (`DragGuide.swift`).
+  After Open / Open Settings on a check that puts an app on a list of System Settings (Full
+  Disk Access, Developer Tools), a floating panel beside System Settings loops a 4-second
+  drawing: the icon leaves its tile, goes into the list, lands as a row, its switch turns on.
+  The real icons to drag are under it. Reduce Motion shows the last frame with an arrow.
+  Coming back to Groundwork closes it and checks again; Esc closes it too.
 - Keyboard: ⌘R check again, ⌘↩ fix selected, ⌘, Settings; Return runs the plan, Esc cancels.
 - Resize: one column, readable width capped; the brick wall hides below 700 points of width.
 - Non-happy states shown in place: the blocked Spotlight row offers "Open Privacy Settings"; a

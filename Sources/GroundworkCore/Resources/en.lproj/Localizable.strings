@@ -115,7 +115,6 @@
 "Why it matters, and what Fix runs" = "Why it matters, and what Fix runs";
 "Drag it into the list in System Settings." = "Drag it into the list in System Settings.";
 "Drag them into the list in System Settings." = "Drag them into the list in System Settings.";
-"Drag %@ into the list in System Settings." = "Drag %@ into the list in System Settings.";
 "Choose…" = "Choose…";
 "On this Mac" = "On this Mac";
 "Not installed: Fix installs it" = "Not installed: Fix installs it";
@@ -154,6 +153,16 @@
 "Not in iCloud Drive unless you choose it." = "Not in iCloud Drive unless you choose it.";
 "Screenshots in ~/Pictures/Screenshots" = "Screenshots in ~/Pictures/Screenshots";
 "Not on the Desktop, between your files." = "Not on the Desktop, between your files.";
+
+/* DragGuide.swift */
+"Full Disk Access" = "Full Disk Access";
+"Developer Tools" = "Developer Tools";
+"The list" = "The list";
+"Back in Groundwork, it checks again. Esc closes this." = "Back in Groundwork, it checks again. Esc closes this.";
+"Drag the icon into the list, then switch it on." = "Drag the icon into the list, then switch it on.";
+"Drag the icons into the list, then switch them on." = "Drag the icons into the list, then switch them on.";
+"Drag %@ into the list in System Settings." = "Drag %@ into the list in System Settings.";
+"The icon is dragged into the list and switched on." = "The icon is dragged into the list and switched on.";
 
 /* Fixer.swift */
 "Groundwork: the steps that need you." = "Groundwork: the steps that need you.";
