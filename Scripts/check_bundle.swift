@@ -19,6 +19,22 @@ require(app.object(forInfoDictionaryKey: "LSUIElement") as? Bool != true, "Groun
 require(app.object(forInfoDictionaryKey: "CFBundleIconFile") as? String == "Icon", "unexpected app icon reference")
 let icon = (try? Data(contentsOf: resources.appendingPathComponent("Icon.icns"))) ?? Data()
 require(icon.count > 8 && icon.prefix(4) == Data("icns".utf8), "invalid ICNS icon")
+require(Set(app.localizations) == Set(["en", "ru", "uk"]), "unexpected app localizations")
+require(app.developmentLocalization == "en", "English fallback missing")
+guard let module = Bundle(url: resources.appendingPathComponent("Groundwork_GroundworkCore.bundle")) else {
+    fputs("Bundle check failed: the localization bundle is missing\n", stderr)
+    exit(1)
+}
+let expected = ["en": "Check again", "ru": "Проверить снова", "uk": "Перевірити знову"]
+for language in ["en", "ru", "uk"] {
+    guard let path = module.path(forResource: language, ofType: "lproj"), let bundle = Bundle(path: path) else {
+        fputs("Bundle check failed: no \(language).lproj\n", stderr)
+        exit(1)
+    }
+    let title = String(localized: "Check again", bundle: bundle, locale: Locale(identifier: language))
+    require(title == expected[language], "translation lookup failed for \(language)")
+    print("\(language): \(title)")
+}
 for file in ["LICENSE", "THIRD_PARTY_NOTICES.md"] {
     require(FileManager.default.fileExists(atPath: resources.appendingPathComponent(file).path), "\(file) missing")
 }

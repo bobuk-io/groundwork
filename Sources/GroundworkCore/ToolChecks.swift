@@ -4,17 +4,17 @@ import Foundation
 public struct CommandLineToolsCheck: Check {
     public let id = "tools.clt"
     public let group = CheckGroup.tools
-    public let title = "Command Line Tools"
-    public let why = "git, clang, make and the SDK; Homebrew and most toolchains need them."
+    public let title = L10n.string("Command Line Tools")
+    public let why = L10n.string("git, clang, make and the SDK; Homebrew and most toolchains need them.")
 
     public init() {}
 
     public func inspect(_ context: Context) async -> Finding {
         if context.facts.developerTools {
             let path = await context.system.run("/usr/bin/xcode-select", ["-p"])
-            return Finding(.ok("Installed at \(path.text)."))
+            return Finding(.ok(L10n.string("Installed at \(path.text).")))
         }
-        return Finding(.needed("Not installed. macOS shows its installer; come back when it is done."),
+        return Finding(.needed(L10n.string("Not installed. macOS shows its installer; come back when it is done.")),
                        steps: [.run("/usr/bin/xcode-select", ["--install"])])
     }
 }
@@ -22,8 +22,8 @@ public struct CommandLineToolsCheck: Check {
 public struct HomebrewCheck: Check {
     public let id = "tools.homebrew"
     public let group = CheckGroup.tools
-    public let title = "Homebrew"
-    public let why = "The package manager everything else here installs with."
+    public let title = L10n.string("Homebrew")
+    public let why = L10n.string("The package manager everything else here installs with.")
 
     public static let installer = "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
 
@@ -31,7 +31,7 @@ public struct HomebrewCheck: Check {
 
     public func inspect(_ context: Context) async -> Finding {
         if let brew = context.facts.brew {
-            return Finding(.ok("Installed at \(brew)."))
+            return Finding(.ok(L10n.string("Installed at \(brew).")))
         }
         // The installer asks for the password and to press Return: it goes to Terminal. Then the
         // shell learns where brew is.
@@ -44,7 +44,7 @@ public struct HomebrewCheck: Check {
           fi
         done
         """
-        return Finding(.needed("Not installed. Its installer runs in Terminal: it asks for your password."),
+        return Finding(.needed(L10n.string("Not installed. Its installer runs in the terminal: it asks for your password.")),
                        steps: [.terminal(script)])
     }
 }
@@ -53,15 +53,15 @@ public struct HomebrewCheck: Check {
 public struct BrewPackagesCheck: Check {
     public let id = "tools.packages"
     public let group = CheckGroup.tools
-    public let title = "Your Homebrew packages"
-    public let why = "The command-line tools and apps you use every day, as listed in Settings."
+    public let title = L10n.string("Your Homebrew packages")
+    public let why = L10n.string("The command-line tools and apps you use every day, as listed in Settings.")
 
     public init() {}
 
     public func inspect(_ context: Context) async -> Finding {
         let formulae = context.config.formulae, casks = context.config.casks
-        guard !formulae.isEmpty || !casks.isEmpty else { return Finding(.off("No packages listed in Settings.")) }
-        guard let brew = context.facts.brew else { return Finding(.blocked("Install Homebrew first.")) }
+        guard !formulae.isEmpty || !casks.isEmpty else { return Finding(.off(L10n.string("No packages listed in Settings."))) }
+        guard let brew = context.facts.brew else { return Finding(.blocked(L10n.string("Install Homebrew first."))) }
         let system = context.system
         let haveFormulae = Set(await system.run(brew, ["list", "--formula", "-1"]).out.split(whereSeparator: \.isNewline).map(String.init))
         let haveCasks = Set(await system.run(brew, ["list", "--cask", "-1"]).out.split(whereSeparator: \.isNewline).map(String.init))
@@ -72,11 +72,11 @@ public struct BrewPackagesCheck: Check {
         }
         let missingCasks = casks.filter { !haveCasks.contains(Self.shortName($0)) }
         let missing = missingFormulae + missingCasks
-        guard !missing.isEmpty else { return Finding(.ok("All \(formulae.count + casks.count) installed.")) }
+        guard !missing.isEmpty else { return Finding(.ok(L10n.string("All \(formulae.count + casks.count) installed."))) }
         var lines: [String] = []
         if !missingFormulae.isEmpty { lines.append(Shell.command("brew", ["install"] + missingFormulae)) }
         if !missingCasks.isEmpty { lines.append(Shell.command("brew", ["install", "--cask"] + missingCasks)) }
-        return Finding(.needed("Not installed: \(missing.joined(separator: ", ")). They install in Terminal: some ask for your password."),
+        return Finding(.needed(L10n.string("Not installed: \(missing.joined(separator: ", ")). They install in the terminal: some ask for your password.")),
                        steps: [.terminal(lines.joined(separator: " && "))])
     }
 

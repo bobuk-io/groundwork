@@ -274,7 +274,7 @@ import Testing
         #expect(!results[2].fixable)
         let text = Inspection.text(results)
         #expect(text.contains("– Sensible git defaults: skipped"))
-        #expect(text.hasSuffix("1 to fix: open Groundwork and press Fix all."))
+        #expect(text.hasSuffix("1 to fix: open Groundwork and press Fix."))
     }
 
     @Test func everyCheckHasItsOwnID() {

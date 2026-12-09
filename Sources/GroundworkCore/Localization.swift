@@ -15,6 +15,11 @@ public enum L10n {
         guard let bundle = AppBundle.resourceBundle(named: name) ?? Bundle(url: beside) else {
             fatalError("Groundwork's localization resources are missing from the application.")
         }
+        // GROUNDWORK_LANGUAGE=ru draws previews and screenshots in one language, whatever the Mac's.
+        if let language = ProcessInfo.processInfo.environment["GROUNDWORK_LANGUAGE"], supportedLanguages.contains(language),
+           let path = bundle.path(forResource: language, ofType: "lproj"), let only = Bundle(path: path) {
+            return only
+        }
         return bundle
     }()
 

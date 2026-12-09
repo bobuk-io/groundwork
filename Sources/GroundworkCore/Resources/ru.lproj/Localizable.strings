@@ -1,1 +1,244 @@
-/* Groundwork, ru. */
+/* Groundwork по-русски */
+
+/* AppChecks.swift */
+"Install Homebrew first: %@ comes from it." = "Сначала установите Homebrew: %@ ставится из него.";
+"Homebrew installs it in the terminal." = "Homebrew установит его в терминале.";
+"The App Store opens on its page." = "App Store откроется на его странице.";
+"%@ isn't installed. %@" = "%@ не установлен. %@";
+"%@ isn't here, and Groundwork doesn't know how to install it." = "%@ нет на этом Mac, и Groundwork не знает, как его установить.";
+"Your terminal" = "Ваш терминал";
+"The steps that ask questions (passwords, sign-ins) open in a window of it." = "Шаги, которые задают вопросы (пароли, входы в аккаунты), открываются в его окне.";
+"Terminal" = "Терминал";
+"%@, %@." = "%@, %@.";
+"Your editor" = "Ваш редактор";
+"Git, the shell and Finder open it for you once it is chosen here." = "Git, оболочка и Finder откроют его, когда вы выберете его здесь.";
+"Editor" = "Редактор";
+"Choose your editor here: $EDITOR says %@." = "Выберите редактор здесь: в $EDITOR указан %@.";
+"Choose your editor here." = "Выберите редактор здесь.";
+"Git and the shell open your editor" = "Git и оболочка открывают ваш редактор";
+"A commit message, git rebase -i, crontab -e and the like open in it, and wait until you close the file." = "Сообщение коммита, git rebase -i, crontab -e и тому подобное открываются в нём и ждут, пока вы закроете файл.";
+"git has no editor of its own" = "у git нет своего редактора";
+"git opens %@" = "git открывает %@";
+"$EDITOR isn't set" = "$EDITOR не задан";
+"$EDITOR is %@" = "$EDITOR — %@";
+"%@. Both will open %@." = "%@. Оба будут открывать %@.";
+"git and $EDITOR open %@." = "git и $EDITOR открывают %@.";
+"Install the Command Line Tools first." = "Сначала установите Command Line Tools.";
+"%@ has no command that waits for a file: git and the shell keep theirs." = "У %@ нет команды, которая ждёт закрытия файла: git и оболочка остаются при своих.";
+"Install %@ first." = "Сначала установите %@.";
+"Choose your editor first." = "Сначала выберите редактор.";
+"Code files open in your editor" = "Файлы кода открываются в вашем редакторе";
+"Double-click a .json, .py or .md and it opens where you write code, not in Xcode or TextEdit." = "Двойной щелчок по .json, .py или .md открывает файл там, где вы пишете код, а не в Xcode или TextEdit.";
+"%@ runs in the terminal: Finder keeps its apps." = "%@ работает в терминале: у Finder остаются его приложения.";
+"These open in other apps: %@." = "Открываются в других приложениях: %@.";
+"%lld kinds of code files open in %@." = "Все виды файлов кода (%lld) открываются в %@.";
+"Can't read %@/Contents/Info.plist." = "Не удаётся прочитать %@/Contents/Info.plist.";
+
+/* AppDelegate.swift */
+"About Groundwork" = "О программе Groundwork";
+"Settings…" = "Настройки…";
+"Hide Groundwork" = "Скрыть Groundwork";
+"Quit Groundwork" = "Завершить Groundwork";
+"Edit" = "Правка";
+"Undo" = "Отменить";
+"Redo" = "Повторить";
+"Cut" = "Вырезать";
+"Copy" = "Скопировать";
+"Paste" = "Вставить";
+"Select All" = "Выбрать все";
+"Window" = "Окно";
+"Checklist" = "Список проверок";
+"Minimize" = "Свернуть";
+"Settings" = "Настройки";
+
+/* Catalog.swift */
+"skipped" = "пропущено";
+"Nothing to fix." = "Исправлять нечего.";
+"%lld to fix: open Groundwork and press Fix." = "Исправить: %lld. Откройте Groundwork и нажмите «Исправить».";
+
+/* Check.swift */
+"Speed" = "Скорость";
+"macOS for code" = "macOS для кода";
+"Tools" = "Инструменты";
+"Terminal and editor" = "Терминал и редактор";
+"Git, SSH and dotfiles" = "Git, SSH и dotfiles";
+
+/* ChecklistView.swift */
+"Settings can't be read, so nothing is saved: %@" = "Настройки не читаются, поэтому ничего не сохраняется: %@";
+"Show" = "Показать";
+"Check again" = "Проверить снова";
+"Look at the whole Mac again · ⌘R" = "Заново осмотреть весь Mac · ⌘R";
+"Fix…" = "Исправить…";
+"Fix %lld…" = "Исправить: %lld…";
+"Shows every change first: nothing runs until you press Run · ⌘↩" = "Сначала показывает каждое изменение: ничего не запустится, пока вы не нажмёте «Запустить» · ⌘↩";
+"To do · %lld" = "Сделать · %lld";
+"All · %lld" = "Все · %lld";
+"Looking at this Mac…" = "Осматриваем этот Mac…";
+"Ready for code" = "Готов к работе с кодом";
+"%lld to go" = "Осталось: %lld";
+"Nothing changes until you press Run." = "Ничего не меняется, пока вы не нажмёте «Запустить».";
+"%lld of %lld ready" = "Готово %lld из %lld";
+"%lld skipped" = "пропущено: %lld";
+"Nothing left to do" = "Делать больше нечего";
+"Every check passes, or is off by your choice." = "Все проверки пройдены или выключены по вашему выбору.";
+"Show all checks" = "Показать все проверки";
+"Checks" = "Проверки";
+"ready" = "готово";
+"to do" = "сделать";
+"%lld of %lld" = "%lld из %lld";
+"As you" = "От вашего имени";
+"As administrator" = "От имени администратора";
+"In %@" = "В %@";
+"Then" = "Потом";
+"Groundwork runs these itself." = "Это Groundwork выполнит сам.";
+"macOS asks for your password once." = "macOS один раз спросит пароль.";
+"A %@ window opens: it may ask you questions." = "Откроется окно %@: там могут быть вопросы.";
+"Finder and the like restart; pages open." = "Finder и подобные перезапустятся, откроются страницы.";
+"add to %@:" = "добавить в %@:";
+"open %@ in %@" = "открывать %@ в %@";
+"open %@" = "открыть %@";
+"restart %@" = "перезапустить %@";
+"Skipped: Fix leaves it alone." = "Пропущено: «Исправить» это не трогает.";
+"Included in Fix." = "Входит в «Исправить».";
+"Ready" = "Готово";
+"Off" = "Выключено";
+"Include" = "Включить";
+"Skip" = "Пропустить";
+"Hide details" = "Скрыть подробности";
+"Show details" = "Показать подробности";
+"Fix takes care of it again." = "«Исправить» снова займётся этим.";
+"Fix leaves it alone." = "«Исправить» это не трогает.";
+"Open" = "Открыть";
+"Mark done" = "Сделано";
+"Open Settings" = "Открыть Настройки";
+"Not done" = "Не сделано";
+"Why it matters, and what Fix runs" = "Зачем это нужно и что запустит «Исправить»";
+"Choose…" = "Выбрать…";
+"On this Mac" = "На этом Mac";
+"Not installed: Fix installs it" = "Не установлены: «Исправить» установит";
+"Fix “%@”" = "Исправить «%@»";
+"Fix %lld checks" = "Исправить проверки: %lld";
+"This is everything Groundwork will do. Nothing has run yet." = "Это всё, что сделает Groundwork. Пока ничего не запущено.";
+"Cancel" = "Отменить";
+"Run" = "Запустить";
+"Last run: something failed" = "Последний запуск: что-то не вышло";
+"Last run" = "Последний запуск";
+
+/* DefaultsChecks.swift */
+"Not set yet." = "Пока не настроено.";
+"%lld of %lld values aren't set." = "Не настроено значений: %lld из %lld.";
+"Set. %@" = "Настроено. %@";
+"Set." = "Настроено.";
+"Show every file extension" = "Показывать все расширения файлов";
+"main.ts and main.js shouldn't look the same in Finder." = "main.ts и main.js не должны выглядеть в Finder одинаково.";
+"Show hidden files in Finder" = "Показывать скрытые файлы в Finder";
+".env, .gitignore and .github are files like any other." = ".env, .gitignore и .github — такие же файлы, как остальные.";
+"Path and status bars in Finder" = "Строка пути и строка состояния в Finder";
+"Where a folder is and how much it holds, without asking." = "Где лежит папка и сколько в ней всего — сразу видно.";
+"Finder searches the current folder" = "Finder ищет в текущей папке";
+"Searching in a project folder finds files of that project, not of the whole Mac." = "Поиск в папке проекта находит файлы этого проекта, а не всего Mac.";
+"No .DS_Store on network and USB drives" = "Без .DS_Store на сетевых и USB-дисках";
+"Finder leaves .DS_Store files in every folder it opens on a share; they end up in other people's repositories." = "Finder оставляет .DS_Store в каждой открытой папке на общем диске, и они попадают в чужие репозитории.";
+"Fast key repeat" = "Быстрый повтор клавиш";
+"Holding a key moves through code quickly, and repeats instead of offering accented letters." = "Зажатая клавиша быстро двигает по коду и повторяется, а не предлагает буквы с диакритикой.";
+"It takes effect after you log out and back in." = "Заработает после выхода из системы и нового входа.";
+"No smart quotes, dashes or autocorrect" = "Без умных кавычек, тире и автозамены";
+"Curly quotes and em dashes break code pasted from notes, chats and issue trackers." = "Фигурные кавычки и длинные тире ломают код, вставленный из заметок, чатов и трекеров задач.";
+"Apps see it when they start again." = "Приложения увидят это после перезапуска.";
+"Save and print dialogs open expanded" = "Окна сохранения и печати открываются развёрнутыми";
+"The folder tree is there at once." = "Дерево папок видно сразу.";
+"New documents are saved on this Mac" = "Новые документы сохраняются на этом Mac";
+"Not in iCloud Drive unless you choose it." = "А не в iCloud Drive, если вы сами его не выберете.";
+"Screenshots in ~/Pictures/Screenshots" = "Снимки экрана в ~/Pictures/Screenshots";
+"Not on the Desktop, between your files." = "А не на рабочем столе среди ваших файлов.";
+
+/* Fixer.swift */
+"Groundwork: the steps that need you." = "Groundwork: шаги, для которых нужны вы.";
+"Done. Back in Groundwork, press Check again." = "Готово. Вернитесь в Groundwork и нажмите «Проверить снова».";
+"Something failed: see above. Back in Groundwork, press Check again." = "Что-то не вышло, см. выше. Вернитесь в Groundwork и нажмите «Проверить снова».";
+"Press any key to close this window." = "Нажмите любую клавишу, чтобы закрыть окно.";
+"✓ added to %@" = "✓ добавлено в %@";
+"✓ code files open in %@" = "✓ файлы кода открываются в %@";
+"✗ %@ for %@" = "✗ %@ для %@";
+"✓ the steps with administrator rights" = "✓ шаги с правами администратора";
+"✗ the steps with administrator rights: cancelled" = "✗ шаги с правами администратора: отменено";
+"✗ the steps with administrator rights: %@" = "✗ шаги с правами администратора: %@";
+"→ %@ has the steps that need you" = "→ шаги, для которых нужны вы, — в %@";
+"✗ %@ didn't open: %@" = "✗ %@ не открылся: %@";
+
+/* GitChecks.swift */
+"Your name and email in git" = "Ваше имя и почта в git";
+"Every commit carries them; without them git refuses to commit." = "Они есть в каждом коммите; без них git не станет коммитить.";
+"Name" = "Имя";
+"Email" = "Почта";
+"%@ <%@>" = "%@ <%@>";
+"Not set: it will be %@ <%@>." = "Не задано: будет %@ <%@>.";
+"Not set. Type your name and email here." = "Не задано. Введите имя и почту здесь.";
+"Sensible git defaults" = "Разумные настройки git";
+"New repositories start on main, the first push of a branch sets its upstream, fetch drops branches deleted on the server." = "Новые репозитории начинаются с main, первый push ветки задаёт её upstream, fetch убирает ветки, удалённые на сервере.";
+"Not set: %@." = "Не задано: %@.";
+"Git ignores .DS_Store everywhere" = "Git везде игнорирует .DS_Store";
+"Finder's files stay out of every repository, without a line in each .gitignore." = "Файлы Finder не попадают ни в один репозиторий — без строки в каждом .gitignore.";
+"In %@." = "В %@.";
+"Not in %@." = "Нет в %@.";
+"An SSH key" = "SSH-ключ";
+"To push to GitHub and to reach servers without typing passwords." = "Чтобы пушить на GitHub и заходить на серверы без паролей.";
+"An SSH agent holds your keys (IdentityAgent in ~/.ssh/config)." = "Ваши ключи у SSH-агента (IdentityAgent в ~/.ssh/config).";
+"~/.ssh/%@" = "~/.ssh/%@";
+"No key in ~/.ssh and no SSH agent. A new one is made in the terminal: it asks for a passphrase." = "В ~/.ssh нет ключа и нет SSH-агента. Новый ключ создаётся в терминале: он спросит парольную фразу.";
+"Signed in to GitHub CLI" = "Вход в GitHub CLI";
+"gh opens pull requests and clones private repositories; git can use it to sign in over HTTPS." = "gh открывает pull request'ы и клонирует приватные репозитории; через него git может входить по HTTPS.";
+"Not signed in. gh asks in the terminal; a browser finishes it." = "Вход не выполнен. gh спросит в терминале, закончите в браузере.";
+"gh isn't installed: add gh to your Homebrew packages." = "gh не установлен: добавьте gh в свои пакеты Homebrew.";
+"Your dotfiles" = "Ваши dotfiles";
+"Your shell, editor and tool settings, as you keep them in a repository." = "Настройки оболочки, редактора и инструментов — так, как вы храните их в репозитории.";
+"Repository" = "Репозиторий";
+"Cloned to ~/.dotfiles." = "Склонировано в ~/.dotfiles.";
+"~/.dotfiles is there but isn't a git clone: move it away first." = "~/.dotfiles есть, но это не клон git: сначала уберите его.";
+"Not cloned. It is cloned to ~/.dotfiles in the terminal, and its install script runs." = "Не склонировано. Репозиторий склонируется в ~/.dotfiles в терминале, и запустится его скрипт установки.";
+"No repository: type it here if you keep dotfiles." = "Нет репозитория: введите его здесь, если храните dotfiles.";
+
+/* SettingsView.swift */
+"Appearance" = "Оформление";
+"Steps that ask questions open in your terminal. Git, $EDITOR and Finder open your editor." = "Шаги с вопросами открываются в вашем терминале. Git, $EDITOR и Finder открывают ваш редактор.";
+"Homebrew formulae" = "Формулы Homebrew";
+"One a line. A tool installed another way (mise, cargo, uv) counts as installed." = "По одной в строке. Инструмент, установленный иначе (mise, cargo, uv), тоже считается установленным.";
+"Homebrew casks (apps)" = "Cask'и Homebrew (приложения)";
+"More folders to keep out of Spotlight" = "Ещё папки, которые Spotlight не должен индексировать";
+"One a line, like ~/Recordings. Groundwork already knows code folders, caches, agents, editors and browsers." = "По одной в строке, например ~/Recordings. Папки кода, кэши, агентов, редакторы и браузеры Groundwork уже знает.";
+
+/* SpeedChecks.swift */
+"Keep code and caches out of Spotlight" = "Код и кэши вне Spotlight";
+"Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead." = "Spotlight переиндексирует каждый файл, который пишут сборка, менеджер пакетов или агент. Код лучше искать в редакторе.";
+"Spotlight doesn't index this Mac at all." = "Spotlight вообще не индексирует этот Mac.";
+"Groundwork needs Full Disk Access to read Spotlight's Privacy list: turn it on for Groundwork, then check again." = "Чтобы прочитать список «Конфиденциальность» Spotlight, Groundwork нужен полный доступ к диску: включите его и проверьте снова.";
+"Spotlight's Privacy list can't be read (%@)." = "Список «Конфиденциальность» Spotlight не читается (%@).";
+"Not on Spotlight's Privacy list: %@." = "Нет в списке «Конфиденциальность» Spotlight: %@.";
+"%lld folders are on Spotlight's Privacy list." = "Папок в списке «Конфиденциальность» Spotlight: %lld.";
+"None of the folders it knows are on this Mac." = "Ни одной знакомой ему папки на этом Mac нет.";
+"Keep caches out of Time Machine" = "Кэши вне Time Machine";
+"Package caches, toolchains, simulators and build output come back with one command; backing them up costs hours and disk. Code stays in backups." = "Кэши пакетов, тулчейны, симуляторы и результаты сборки возвращаются одной командой, а их резервное копирование стоит часов и места. Код остаётся в копиях.";
+"Time Machine isn't set up on this Mac." = "Time Machine на этом Mac не настроена.";
+"Backed up though they come back by themselves: %@." = "Копируются, хотя восстанавливаются сами: %@.";
+"%lld caches are left out of backups." = "Кэшей вне резервных копий: %lld.";
+"Time Machine didn't answer: %@." = "Time Machine не ответила: %@.";
+"No caches it knows are on this Mac." = "Знакомых ему кэшей на этом Mac нет.";
+"Your terminal as a developer tool" = "Ваш терминал как инструмент разработчика";
+"macOS scans every program a build makes before it first runs. Apps on the Developer Tools list (your terminal and editor) skip that wait." = "macOS проверяет каждую собранную программу перед первым запуском. Приложения из списка «Инструменты разработчика» (ваш терминал и редактор) обходятся без этого ожидания.";
+"Marked done." = "Отмечено как сделанное.";
+"Turn on your terminal and your editor in Privacy & Security → Developer Tools, then mark it done." = "Включите терминал и редактор в «Конфиденциальность и безопасность» → «Инструменты разработчика», затем отметьте как сделанное.";
+
+/* ToolChecks.swift */
+"Command Line Tools" = "Command Line Tools";
+"git, clang, make and the SDK; Homebrew and most toolchains need them." = "git, clang, make и SDK; они нужны Homebrew и большинству тулчейнов.";
+"Installed at %@." = "Установлено в %@.";
+"Not installed. macOS shows its installer; come back when it is done." = "Не установлено. macOS покажет установщик; возвращайтесь, когда он закончит.";
+"Homebrew" = "Homebrew";
+"The package manager everything else here installs with." = "Менеджер пакетов, которым здесь ставится всё остальное.";
+"Not installed. Its installer runs in the terminal: it asks for your password." = "Не установлен. Установщик запустится в терминале и спросит пароль.";
+"Your Homebrew packages" = "Ваши пакеты Homebrew";
+"The command-line tools and apps you use every day, as listed in Settings." = "Инструменты командной строки и приложения на каждый день — по списку в Настройках.";
+"Not installed: %@. They install in the terminal: some ask for your password." = "Не установлены: %@. Установка идёт в терминале, некоторые спросят пароль.";
+"All %lld installed." = "Установлено всё (%lld).";
+"Install Homebrew first." = "Сначала установите Homebrew.";
+"No packages listed in Settings." = "В Настройках не указано ни одного пакета.";

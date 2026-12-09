@@ -5,11 +5,11 @@ public enum CheckGroup: String, CaseIterable, Codable, Sendable {
 
     public var title: String {
         switch self {
-        case .speed: "Speed"
-        case .macos: "macOS for code"
-        case .tools: "Tools"
-        case .apps: "Terminal and editor"
-        case .git: "Git, SSH and dotfiles"
+        case .speed: L10n.string("Speed")
+        case .macos: L10n.string("macOS for code")
+        case .tools: L10n.string("Tools")
+        case .apps: L10n.string("Terminal and editor")
+        case .git: L10n.string("Git, SSH and dotfiles")
         }
     }
 }

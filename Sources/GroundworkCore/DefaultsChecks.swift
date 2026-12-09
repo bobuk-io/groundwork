@@ -68,13 +68,13 @@ public struct DefaultsCheck: Check {
             let read = await system.run("/usr/bin/defaults", ["read", wanted.domain, wanted.key])
             if !read.ok || read.text != wanted.printed { off.append(wanted) }
         }
-        guard !off.isEmpty else { return Finding(.ok(note.map { "Set. \($0)" } ?? "Set.")) }
+        guard !off.isEmpty else { return Finding(.ok(note.map { L10n.string("Set. \($0)") } ?? L10n.string("Set."))) }
         var steps: [Step] = []
         if let folder { steps.append(.run("/bin/mkdir", ["-p", system.expand(folder)])) }
         steps += off.map { .run("/usr/bin/defaults", $0.writeArguments) }
         if let restart { steps.append(.restart(restart)) }
-        let state = off.count == values.count ? "Not set yet." : "\(off.count) of \(values.count) values aren't set."
-        return Finding(.needed(note.map { "\(state) \($0)" } ?? state), steps: steps)
+        let state = off.count == values.count ? L10n.string("Not set yet.") : L10n.string("\(off.count) of \(values.count) values aren't set.")
+        return Finding(.needed(note.map { state + " " + $0 } ?? state), steps: steps)
     }
 
     /// A value that names a place under the home folder, with the home folder filled in.
@@ -89,46 +89,46 @@ public enum MacDefaults {
     static let finder = "com.apple.finder"
 
     public static let all: [DefaultsCheck] = [
-        DefaultsCheck(id: "macos.extensions", title: "Show every file extension",
-                      why: "main.ts and main.js shouldn't look the same in Finder.",
+        DefaultsCheck(id: "macos.extensions", title: L10n.string("Show every file extension"),
+                      why: L10n.string("main.ts and main.js shouldn't look the same in Finder."),
                       values: [DefaultsValue(global, "AppleShowAllExtensions", .bool(true))], restart: "Finder"),
-        DefaultsCheck(id: "macos.hidden", title: "Show hidden files in Finder",
-                      why: ".env, .gitignore and .github are files like any other.",
+        DefaultsCheck(id: "macos.hidden", title: L10n.string("Show hidden files in Finder"),
+                      why: L10n.string(".env, .gitignore and .github are files like any other."),
                       values: [DefaultsValue(finder, "AppleShowAllFiles", .bool(true))], restart: "Finder"),
-        DefaultsCheck(id: "macos.finderbars", title: "Path and status bars in Finder",
-                      why: "Where a folder is and how much it holds, without asking.",
+        DefaultsCheck(id: "macos.finderbars", title: L10n.string("Path and status bars in Finder"),
+                      why: L10n.string("Where a folder is and how much it holds, without asking."),
                       values: [DefaultsValue(finder, "ShowPathbar", .bool(true)), DefaultsValue(finder, "ShowStatusBar", .bool(true))],
                       restart: "Finder"),
-        DefaultsCheck(id: "macos.findersearch", title: "Finder searches the current folder",
-                      why: "Searching in a project folder finds files of that project, not of the whole Mac.",
+        DefaultsCheck(id: "macos.findersearch", title: L10n.string("Finder searches the current folder"),
+                      why: L10n.string("Searching in a project folder finds files of that project, not of the whole Mac."),
                       values: [DefaultsValue(finder, "FXDefaultSearchScope", .string("SCcf"))], restart: "Finder"),
-        DefaultsCheck(id: "macos.dsstore", title: "No .DS_Store on network and USB drives",
-                      why: "Finder leaves .DS_Store files in every folder it opens on a share; they end up in other people's repositories.",
+        DefaultsCheck(id: "macos.dsstore", title: L10n.string("No .DS_Store on network and USB drives"),
+                      why: L10n.string("Finder leaves .DS_Store files in every folder it opens on a share; they end up in other people's repositories."),
                       values: [DefaultsValue("com.apple.desktopservices", "DSDontWriteNetworkStores", .bool(true)),
                                DefaultsValue("com.apple.desktopservices", "DSDontWriteUSBStores", .bool(true))]),
-        DefaultsCheck(id: "macos.keyrepeat", title: "Fast key repeat",
-                      why: "Holding a key moves through code quickly, and repeats instead of offering accented letters.",
+        DefaultsCheck(id: "macos.keyrepeat", title: L10n.string("Fast key repeat"),
+                      why: L10n.string("Holding a key moves through code quickly, and repeats instead of offering accented letters."),
                       values: [DefaultsValue(global, "KeyRepeat", .int(2)), DefaultsValue(global, "InitialKeyRepeat", .int(15)),
                                DefaultsValue(global, "ApplePressAndHoldEnabled", .bool(false))],
-                      note: "It takes effect after you log out and back in."),
-        DefaultsCheck(id: "macos.smarttyping", title: "No smart quotes, dashes or autocorrect",
-                      why: "Curly quotes and em dashes break code pasted from notes, chats and issue trackers.",
+                      note: L10n.string("It takes effect after you log out and back in.")),
+        DefaultsCheck(id: "macos.smarttyping", title: L10n.string("No smart quotes, dashes or autocorrect"),
+                      why: L10n.string("Curly quotes and em dashes break code pasted from notes, chats and issue trackers."),
                       values: [DefaultsValue(global, "NSAutomaticQuoteSubstitutionEnabled", .bool(false)),
                                DefaultsValue(global, "NSAutomaticDashSubstitutionEnabled", .bool(false)),
                                DefaultsValue(global, "NSAutomaticSpellingCorrectionEnabled", .bool(false)),
                                DefaultsValue(global, "NSAutomaticPeriodSubstitutionEnabled", .bool(false))],
-                      note: "Apps see it when they start again."),
-        DefaultsCheck(id: "macos.panels", title: "Save and print dialogs open expanded",
-                      why: "The folder tree is there at once.",
+                      note: L10n.string("Apps see it when they start again.")),
+        DefaultsCheck(id: "macos.panels", title: L10n.string("Save and print dialogs open expanded"),
+                      why: L10n.string("The folder tree is there at once."),
                       values: [DefaultsValue(global, "NSNavPanelExpandedStateForSaveMode", .bool(true)),
                                DefaultsValue(global, "NSNavPanelExpandedStateForSaveMode2", .bool(true)),
                                DefaultsValue(global, "PMPrintingExpandedStateForPrint", .bool(true)),
                                DefaultsValue(global, "PMPrintingExpandedStateForPrint2", .bool(true))]),
-        DefaultsCheck(id: "macos.savelocal", title: "New documents are saved on this Mac",
-                      why: "Not in iCloud Drive unless you choose it.",
+        DefaultsCheck(id: "macos.savelocal", title: L10n.string("New documents are saved on this Mac"),
+                      why: L10n.string("Not in iCloud Drive unless you choose it."),
                       values: [DefaultsValue(global, "NSDocumentSaveNewDocumentsToCloud", .bool(false))]),
-        DefaultsCheck(id: "macos.screenshots", title: "Screenshots in ~/Pictures/Screenshots",
-                      why: "Not on the Desktop, between your files.",
+        DefaultsCheck(id: "macos.screenshots", title: L10n.string("Screenshots in ~/Pictures/Screenshots"),
+                      why: L10n.string("Not on the Desktop, between your files."),
                       values: [DefaultsValue("com.apple.screencapture", "location", .string("~/Pictures/Screenshots"))],
                       restart: "SystemUIServer", folder: "~/Pictures/Screenshots"),
     ]

@@ -17,6 +17,14 @@
 - Never run `Groundwork` without `--check` or `--demo` on the developer's Mac to test it: a
   press of Fix changes the real Mac. `--check` is read-only. Previews: `BOBUKKIT_PREVIEW_DIR=<dir>
   swift test --filter preview` draws the window on the demo Mac (`DemoSystem`).
+- Every word a person reads goes through `L10n.string("…")` (English is the key) and has a
+  Russian and a Ukrainian line in `Sources/GroundworkCore/Resources/{ru,uk}.lproj`.
+  `Scripts/localize.py` writes `en.lproj` from what the compiler finds and fails on a missing,
+  left-over or mismatched translation. `GROUNDWORK_LANGUAGE=ru` draws previews in one language.
+- The terminal and editor the person chose (`Config.values["terminal"]`, `["editor"]`) are in
+  `Apps.swift`; `.terminal` steps open in the chosen terminal (`TerminalApp`), agterm through
+  `agtermctl` once the app is up.
+- Design: `docs/design.md` (the brief: punch list, brick wall, plan sheet before any change).
 - Tests use temporary config (`TemporaryDirectory`, `GROUNDWORK_CONFIG`), never
   `~/.config/groundwork`.
 - Releases use the shared kit (`Scripts/release/README.md`), like every bobuk-io app. Never
