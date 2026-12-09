@@ -25,7 +25,8 @@ fast key repeat, no smart quotes, dashes or autocorrect, expanded save and print
 new documents saved on the Mac, screenshots in `~/Pictures/Screenshots`.
 
 **Tools**: the Command Line Tools, Homebrew, and your list of formulae and casks (Settings).
-A tool installed another way (mise, cargo, uv) counts as installed.
+A tool installed another way (mise, cargo, uv) counts as installed. Touch ID for `sudo` (the
+line of `/etc/pam.d/sudo_local` that macOS keeps through updates), on a Mac with Touch ID.
 
 **Terminal and editor**: choose the terminal you work in (Terminal, iTerm2, Ghostty, WezTerm,
 kitty, Alacritty, agterm) and your editor (VS Code, Cursor, Windsurf, Zed, Sublime Text,
@@ -47,7 +48,7 @@ Any check can be unticked: **Fix** leaves it alone, and so does every later run.
 - As you: `defaults`, `git config`, `tmutil addexclusion`, a line added to a file.
 - As administrator, once, in Groundwork's own small terminal: `sudo` asks for Touch ID or your
   password there, and you see every line. Today that is adding folders to Spotlight's Privacy
-  list. On macOS 26 even root needs Full Disk Access for that list, and only a program
+  list and Touch ID for `sudo`. On macOS 26 even root needs Full Disk Access for that list, and only a program
   Groundwork starts itself has Groundwork's (macOS's administrator prompt doesn't), so
   Groundwork asks for **Full Disk Access** first: a panel beside System Settings shows how to
   drag it into the list. The check itself only asks Spotlight (`mdfind -onlyin`) whether it
@@ -86,7 +87,8 @@ swift test
 Scripts/package_app.sh            # build/Groundwork.app
 ```
 
-`--demo` opens the window on a made-up Mac, for screenshots; `GROUNDWORK_LANGUAGE=ru` (or `uk`,
+`--demo` opens the window on a made-up Mac, for screenshots (`--demo --show plan`, `terminal`,
+`settings` or `guide` opens that part too); `GROUNDWORK_LANGUAGE=ru` (or `uk`,
 `en`) picks one language. `Scripts/localize.py` writes the English strings from the code and
 checks the Russian and Ukrainian ones. Shared UI and the release kit
 come from [BobukKit](https://github.com/bobuk-io/BobukKit) (`Vendor/BobukKit`, `Scripts/release`).

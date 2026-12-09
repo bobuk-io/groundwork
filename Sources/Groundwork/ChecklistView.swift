@@ -13,13 +13,16 @@ struct ChecklistView: View {
     @State private var showAll: Bool
     @State private var expanded: Set<String>
     @State private var plan: Plan?
+    /// `--demo --show plan`: the plan of every fix opens once the checks are done, for screenshots.
+    private let opensPlan: Bool
 
     private var tokens: ThemeTokens { theme.tokens }
     private var palette: PickerPalette { theme.pickerPalette }
 
-    init(model: ChecklistModel, theme: ThemeStore, showAll: Bool = false, expanded: Set<String> = []) {
+    init(model: ChecklistModel, theme: ThemeStore, showAll: Bool = false, expanded: Set<String> = [], opensPlan: Bool = false) {
         self.model = model
         self.theme = theme
+        self.opensPlan = opensPlan
         _showAll = State(initialValue: showAll)
         _expanded = State(initialValue: expanded)
     }
@@ -48,7 +51,10 @@ struct ChecklistView: View {
         }
         .frame(minWidth: 620, minHeight: 520)
         .themedSurface(theme)
-        .task { await model.refresh() }
+        .task {
+            await model.refresh()
+            if opensPlan { plan = Plan(ids: model.needed.map(\.check.id)) }
+        }
         .sheet(item: $plan) { plan in
             PlanSheet(plan: plan, model: model, tokens: tokens, palette: palette) { self.plan = nil }
         }

@@ -268,3 +268,8 @@
 "All %lld installed." = "Встановлено все (%lld).";
 "Install Homebrew first." = "Спершу встановіть Homebrew.";
 "No packages listed in Settings." = "У Налаштуваннях не вказано жодного пакета.";
+"Touch ID for sudo" = "Touch ID для sudo";
+"sudo asks for your finger instead of the password, in Groundwork and in every terminal. The password still works when Touch ID can't be used." = "sudo просить прикласти палець замість пароля — у Groundwork і в будь-якому терміналі. Пароль і далі працює, коли Touch ID недоступний.";
+"sudo asks for Touch ID first." = "sudo спершу просить Touch ID.";
+"sudo asks for the password; a line in /etc/pam.d/sudo_local makes it ask for Touch ID." = "sudo просить пароль; рядок у /etc/pam.d/sudo_local навчить його просити Touch ID.";
+"This Mac has no Touch ID." = "На цьому Mac немає Touch ID.";

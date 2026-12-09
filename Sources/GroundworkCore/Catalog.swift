@@ -5,7 +5,7 @@ public enum Catalog {
     public static let all: [any Check] = [
         SpotlightCheck(), TimeMachineCheck(), DeveloperToolsCheck(),
     ] + MacDefaults.all + [
-        CommandLineToolsCheck(), HomebrewCheck(), BrewPackagesCheck(),
+        CommandLineToolsCheck(), HomebrewCheck(), BrewPackagesCheck(), TouchIDSudoCheck(),
         TerminalCheck(), EditorCheck(), EditorShellCheck(), CodeFilesCheck(),
         GitIdentityCheck(), GitDefaultsCheck(), GitIgnoreCheck(), SSHKeyCheck(), GitHubCLICheck(), DotfilesCheck(),
     ]

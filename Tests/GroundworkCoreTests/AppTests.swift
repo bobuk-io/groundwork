@@ -123,3 +123,52 @@ import Testing
         #expect(system.realPath(dir.url.appendingPathComponent("nothing").path).hasSuffix("/nothing"))
     }
 }
+
+@Suite struct TouchIDSudoTests {
+    @Test func touchIDIsOnlyWhereALineTurnsItOn() async {
+        let system = FakeSystem()
+        system.answer("/usr/bin/bioutil", ["-r", "-s"], Run(status: 0, out: "System Touch ID configuration:\n\tBiometrics functionality: 1\n"))
+        system.file(TouchIDSudoCheck.local, "# uncomment following line to enable Touch ID for sudo\n#auth       sufficient     pam_tid.so\n")
+        let finding = await TouchIDSudoCheck().inspect(.fake(system))
+        #expect(finding.state.needsWork && finding.steps == [.root(TouchIDSudoCheck.script)])
+        system.file(TouchIDSudoCheck.local, "auth       sufficient     pam_tid.so\n")
+        #expect(await TouchIDSudoCheck().inspect(.fake(system)).state.isOK)
+        let bare = FakeSystem()
+        bare.answer("/usr/bin/bioutil", ["-r", "-s"], Run(status: 0, out: "\tBiometrics functionality: 0\n"))
+        guard case .off = await TouchIDSudoCheck().inspect(.fake(bare)).state else { Issue.record("not off"); return }
+    }
+
+    /// The real script on files of a temporary folder, without the chown only root may do.
+    @Test func theScriptUncommentsAddsOrStartsFromTheTemplate() throws {
+        let dir = try TemporaryDirectory(prefix: "groundwork-pam")
+        defer { dir.remove() }
+        let local = dir.url.appendingPathComponent("sudo_local").path
+        let template = dir.url.appendingPathComponent("sudo_local.template").path
+        let script = TouchIDSudoCheck.script
+            .replacingOccurrences(of: TouchIDSudoCheck.template, with: template)
+            .replacingOccurrences(of: TouchIDSudoCheck.local, with: local)
+            .split(separator: "\n").filter { !$0.hasPrefix("chown") }.joined(separator: "\n")
+        func run(_ before: String?, template text: String?) throws -> String {
+            try? FileManager.default.removeItem(atPath: local)
+            try? FileManager.default.removeItem(atPath: template)
+            if let before { try before.write(toFile: local, atomically: true, encoding: .utf8) }
+            if let text { try text.write(toFile: template, atomically: true, encoding: .utf8) }
+            let process = Process()
+            process.executableURL = URL(fileURLWithPath: "/bin/sh")
+            process.arguments = ["-e", "-c", script]
+            process.standardOutput = FileHandle.nullDevice
+            try process.run()
+            process.waitUntilExit()
+            #expect(process.terminationStatus == 0)
+            return try String(contentsOfFile: local, encoding: .utf8)
+        }
+        let commented = "# sudo_local\n#auth       sufficient     pam_tid.so\n"
+        #expect(try run(commented, template: nil) == "# sudo_local\nauth       sufficient     pam_tid.so\n")
+        #expect(try run(nil, template: commented) == "# sudo_local\nauth       sufficient     pam_tid.so\n")
+        #expect(try run("auth       sufficient     pam_smartcard.so\n", template: nil)
+                == "auth       sufficient     pam_tid.so\nauth       sufficient     pam_smartcard.so\n")
+        // Already on: left as it is.
+        #expect(try run("auth sufficient pam_tid.so\n", template: nil) == "auth sufficient pam_tid.so\n")
+        #expect(TouchIDSudoCheck.enabled(try run(nil, template: nil)))
+    }
+}

@@ -94,3 +94,52 @@ public struct BrewPackagesCheck: Check {
         name.split(separator: "/").last.map(String.init) ?? name
     }
 }
+
+/// `sudo` asks for a finger, in Groundwork's terminal and in every other: the line of
+/// `/etc/pam.d/sudo_local`, the file macOS keeps through its updates.
+public struct TouchIDSudoCheck: Check {
+    public let id = "tools.touchid"
+    public let group = CheckGroup.tools
+    public let title = L10n.string("Touch ID for sudo")
+    public let why = L10n.string("sudo asks for your finger instead of the password, in Groundwork and in every terminal. The password still works when Touch ID can't be used.")
+
+    public static let local = "/etc/pam.d/sudo_local"
+    public static let template = "/etc/pam.d/sudo_local.template"
+
+    public init() {}
+
+    /// A line that turns Touch ID on: `auth … pam_tid.so`, not commented out.
+    static func enabled(_ text: String) -> Bool {
+        text.split(whereSeparator: \.isNewline).contains { line in
+            let words = line.split(whereSeparator: \.isWhitespace)
+            return words.first == "auth" && words.contains { $0.hasSuffix("pam_tid.so") }
+        }
+    }
+
+    public func inspect(_ context: Context) async -> Finding {
+        let system = context.system
+        let text = (try? system.read(Self.local).get()).map { String(decoding: $0, as: UTF8.self) } ?? ""
+        if Self.enabled(text) { return Finding(.ok(L10n.string("sudo asks for Touch ID first."))) }
+        let biometrics = await system.run("/usr/bin/bioutil", ["-r", "-s"])
+        guard biometrics.out.contains("Biometrics functionality: 1") else {
+            return Finding(.off(L10n.string("This Mac has no Touch ID.")))
+        }
+        return Finding(.needed(L10n.string("sudo asks for the password; a line in /etc/pam.d/sudo_local makes it ask for Touch ID.")),
+                       steps: [.root(Self.script)])
+    }
+
+    /// A copy of the old file, then the line: uncommented where the template has it, added on top
+    /// otherwise. The file stays root's and read-only, as macOS makes it.
+    public static let script = [
+        "f=\(local)",
+        "if [ -f \"$f\" ]; then cp -p \"$f\" \"$f.groundwork-$(date +%Y%m%d-%H%M%S)\"; "
+            + "elif [ -f \(template) ]; then cp \(template) \"$f\"; else : > \"$f\"; fi",
+        "if ! grep -Eq '^[[:space:]]*auth[[:space:]].*pam_tid\\.so' \"$f\"; then "
+            + "if grep -Eq '^#[[:space:]]*auth[[:space:]].*pam_tid\\.so' \"$f\"; then "
+            + "sed -E 's/^#[[:space:]]*(auth[[:space:]].*pam_tid\\.so)/\\1/' \"$f\" > \"$f.new\"; "
+            + "else { printf 'auth       sufficient     pam_tid.so\\n'; cat \"$f\"; } > \"$f.new\"; fi; "
+            + "mv \"$f.new\" \"$f\"; fi",
+        "chown root:wheel \"$f\" && chmod 444 \"$f\"",
+        "echo \"+ Touch ID for sudo: $f\"",
+    ].joined(separator: "\n")
+}

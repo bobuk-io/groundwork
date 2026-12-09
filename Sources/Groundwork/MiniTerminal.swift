@@ -77,6 +77,16 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
 
     func interrupt() { terminal?.interrupt() }
 
+    /// The steps of the demo Mac, done, for screenshots.
+    static var demo: MiniTerminal {
+        let session = MiniTerminal(command: "sudo sh /var/folders/T/Groundwork/groundwork-root-1a2b3c4d.sh")
+        session.preview(L10n.string("Password for %u:").replacingOccurrences(of: "%u", with: "demo")
+                        + "\n+ /Users/demo/Library/Caches\n+ /Users/demo/Library/Developer/Xcode/DerivedData"
+                        + "\n+ /Users/demo/Library/Application Support/Code\n+ Touch ID for sudo: /etc/pam.d/sudo_local\n",
+                        echoes: true, status: 0)
+        return session
+    }
+
     /// A made-up moment, for previews.
     func preview(_ output: String, echoes: Bool, status: Int32? = nil) {
         text = output

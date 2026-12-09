@@ -268,3 +268,8 @@
 "All %lld installed." = "All %lld installed.";
 "Install Homebrew first." = "Install Homebrew first.";
 "No packages listed in Settings." = "No packages listed in Settings.";
+"Touch ID for sudo" = "Touch ID for sudo";
+"sudo asks for your finger instead of the password, in Groundwork and in every terminal. The password still works when Touch ID can't be used." = "sudo asks for your finger instead of the password, in Groundwork and in every terminal. The password still works when Touch ID can't be used.";
+"sudo asks for Touch ID first." = "sudo asks for Touch ID first.";
+"sudo asks for the password; a line in /etc/pam.d/sudo_local makes it ask for Touch ID." = "sudo asks for the password; a line in /etc/pam.d/sudo_local makes it ask for Touch ID.";
+"This Mac has no Touch ID." = "This Mac has no Touch ID.";

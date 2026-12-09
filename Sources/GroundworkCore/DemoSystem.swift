@@ -27,6 +27,7 @@ public struct DemoSystem: System {
         let name = (executable as NSString).lastPathComponent
         switch (name, arguments.first) {
         case ("xcode-select", "-p"): return Run(status: 0, out: "/Library/Developer/CommandLineTools\n")
+        case ("bioutil", _): return Run(status: 0, out: "System Touch ID configuration:\n\tBiometrics functionality: 1\n")
         case ("mdutil", _): return Run(status: 0, out: "/System/Volumes/Data:\n\tIndexing enabled.\n")
         case ("mdfind", _):
             // Hidden folders and GitHub are out of Spotlight already; three folders aren't.

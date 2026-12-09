@@ -17,6 +17,12 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
     private let model = CommandLine.arguments.contains("--demo")
         ? ChecklistModel.demo(file: URL(fileURLWithPath: NSTemporaryDirectory() + "groundwork-demo.json"))
         : ChecklistModel()
+    /// `--demo --show plan|terminal|settings|guide`: what opens by itself, for screenshots.
+    private let shows: String? = {
+        let arguments = CommandLine.arguments
+        guard arguments.contains("--demo"), let index = arguments.firstIndex(of: "--show"), index + 1 < arguments.count else { return nil }
+        return arguments[index + 1]
+    }()
     private var checklist: HostedWindowController!
     private var settings: HostedWindowController!
 
@@ -29,7 +35,7 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
             window.title = "Groundwork"
             window.minSize = NSSize(width: 640, height: 560)
             return window
-        }, rootView: { [model] in ChecklistView(model: model, theme: theme) })
+        }, rootView: { [model, shows] in ChecklistView(model: model, theme: theme, opensPlan: shows == "plan") })
         settings = HostedWindowController(frameName: "Settings", window: {
             let size = ChromeMetrics.windowSize(forBody: NSSize(width: 480, height: 680))
             let window = ChromeWindow(contentRect: NSRect(origin: .zero, size: size), theme: theme, resizable: false, showsTitle: true)
@@ -37,6 +43,18 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
             return window
         }, rootView: { [model] in SettingsView(model: model, theme: theme) })
         checklist.show()
+        switch shows {
+        case "settings": settings.show()
+        case "terminal": model.adminTerminal = MiniTerminal.demo
+        case "guide":
+            // After the app became active: coming back to Groundwork closes the guide.
+            if let app = AppBundle.applicationURL?.path {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
+                    DragGuide.shared.show(items: [app], steps: [.open(Settings.fullDiskAccess)], theme: theme) {}
+                }
+            }
+        default: break
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
