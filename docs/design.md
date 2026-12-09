@@ -39,7 +39,7 @@ identity lives in the composition and one motif.
 [12 to go · 11 of 23 ready]         [brick wall]   [Check again] [Fix 9 selected…]
 [To do | All]
 [SPEED ▮▮▯]
-  [☑] Keep code and caches out of Spotlight          as administrator   [Fix]
+  [☑] Keep code and caches out of Spotlight          by hand            [Open]
       Not on the Privacy list: ~/GitHub, ~/.cargo…
       ▸ Details: why · what Fix runs (each step with where it runs) · fields
   [✓] …
@@ -64,7 +64,7 @@ identity lives in the composition and one motif.
   Coming back to Groundwork closes it and checks again; Esc closes it too.
 - Keyboard: ⌘R check again, ⌘↩ fix selected, ⌘, Settings; Return runs the plan, Esc cancels.
 - Resize: one column, readable width capped; the brick wall hides below 700 points of width.
-- Non-happy states shown in place: the blocked Spotlight row offers "Open Privacy Settings"; a
+- Non-happy states shown in place: the Spotlight row offers Open and the drag guide; a
   failed step marks its check and stays in the log; a cancelled password says so.
 - Banned here: dashboard cards, a sidebar for four groups, a hero, custom checkboxes, hidden
   commands, a "Fix all" that runs without showing what.

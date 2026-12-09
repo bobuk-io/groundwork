@@ -2,30 +2,25 @@ import Foundation
 
 public enum Settings {
     public static let developerTools = "x-apple.systempreferences:com.apple.preference.security?Privacy_DevTools"
+    public static let spotlight = "x-apple.systempreferences:com.apple.Spotlight-Settings.extension"
 }
 
 /// Spotlight indexes every file a build or an agent writes, all day: code, caches and profiles go
 /// on its Privacy list.
 ///
-/// The list itself (`VolumeConfiguration.plist`) is readable by root alone: its folder is
-/// `drwx--x--- root:_mds_stores`, and Full Disk Access doesn't open it. So the check asks Spotlight
-/// what it holds in each folder (`mdfind -onlyin … -count`): nothing means the folder is left out,
-/// whether it is on the list or Spotlight skips it anyway (hidden folders). The fix leaves a copy
-/// of the list the person can read (`snapshot`), so folders it added count before Spotlight has
-/// dropped what it held there.
+/// Only System Settings changes that list now. Its file (`VolumeConfiguration.plist`) is closed
+/// even to root with Full Disk Access on macOS 26 ("Operation not permitted"), and `mdutil -P`
+/// that prints it wants root. So the person drags the folders into Spotlight → Search Privacy…,
+/// and the check asks Spotlight what it holds in each folder (`mdfind -onlyin … -count`): nothing
+/// means the folder is left out, on the list or skipped anyway (hidden folders).
 public struct SpotlightCheck: Check {
     public let id = "speed.spotlight"
     public let group = CheckGroup.speed
     public let title = L10n.string("Keep code and caches out of Spotlight")
     public let why = L10n.string("Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead.")
 
-    /// Spotlight's settings of the data volume: its Privacy list is `Exclusions`.
-    public static let volumeConfiguration = "/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist"
     /// A query every indexed file answers.
     public static let everything = "kMDItemDisplayName == '*'"
-
-    /// The copy of the Privacy list the fix leaves for the person.
-    public static func snapshot(home: String) -> String { home + "/.config/groundwork/spotlight-privacy.plist" }
 
     public init() {}
 
@@ -37,50 +32,14 @@ public struct SpotlightCheck: Check {
         }
         let wanted = Folders.present(context, kinds: [.code, .cache, .data])
         guard !wanted.isEmpty else { return Finding(.ok(L10n.string("None of the folders it knows are on this Mac."))) }
-        // The list when it can be read (as root), and the copy the fix left.
-        let listed = [Self.volumeConfiguration, Self.snapshot(home: system.home)].flatMap { path in
-            (try? system.read(path).get()).map(Self.exclusions) ?? []
-        }
-        var missing: [String] = []
-        for path in wanted where !listed.contains(where: { path == $0 || path.hasPrefix($0 + "/") }) {
+        var indexed: [String] = []
+        for path in wanted {
             let found = await system.run("/usr/bin/mdfind", ["-onlyin", path, "-count", Self.everything])
-            if found.ok, let count = Int(found.text), count > 0 { missing.append(path) }
+            if found.ok, let count = Int(found.text), count > 0 { indexed.append(path) }
         }
-        guard !missing.isEmpty else { return Finding(.ok(L10n.string("Spotlight keeps out of \(wanted.count) folders."))) }
-        return Finding(.needed(L10n.string("Not on Spotlight's Privacy list: \(missing.map(system.tilde).joined(separator: ", ")).")),
-                       steps: [.root(Self.script(adding: missing, home: system.home))])
-    }
-
-    /// The folders of the Privacy list: Spotlight's settings (a dictionary with `Exclusions`) or the
-    /// copy the fix leaves (the list alone).
-    public static func exclusions(_ data: Data) -> [String] {
-        let plist = try? PropertyListSerialization.propertyList(from: data, format: nil)
-        let list = (plist as? [String]) ?? ((plist as? [String: Any])?["Exclusions"] as? [String]) ?? []
-        // The list may name the data volume's own path of a folder.
-        return list.map { $0.hasPrefix("/System/Volumes/Data/") ? String($0.dropFirst("/System/Volumes/Data".count)) : $0 }
-    }
-
-    /// Keeps a copy of the settings, adds the folders, restarts Spotlight so it reads them, and
-    /// leaves the person a copy of the list they can read.
-    public static func script(adding paths: [String], home: String) -> String {
-        let plist = Shell.quote(volumeConfiguration)
-        let buddy = "/usr/libexec/PlistBuddy"
-        let snapshot = Self.snapshot(home: home)
-        let folder = (snapshot as NSString).deletingLastPathComponent
-        var lines = [
-            "cp -p \(plist) \(plist).groundwork-$(date +%Y%m%d-%H%M%S)",
-            "\(buddy) -c 'Print :Exclusions' \(plist) >/dev/null 2>&1 || \(buddy) -c 'Add :Exclusions array' \(plist)",
-        ]
-        lines += paths.map { "\(buddy) -c \(Shell.quote("Add :Exclusions:0 string \($0)")) \(plist)" }
-        // System Integrity Protection may refuse the kickstart; launchd brings a killed mds back too.
-        lines.append("launchctl kickstart -k system/com.apple.metadata.mds 2>/dev/null || killall mds || true")
-        // Folders made here belong to the person, not root.
-        lines.append("owner=$(/usr/bin/stat -f '%u:%g' \(Shell.quote(home)))")
-        for path in [(folder as NSString).deletingLastPathComponent, folder] {
-            lines.append("[ -d \(Shell.quote(path)) ] || { mkdir \(Shell.quote(path)) && chown \"$owner\" \(Shell.quote(path)); }")
-        }
-        lines.append("\(buddy) -x -c 'Print :Exclusions' \(plist) > \(Shell.quote(snapshot)) && chown \"$owner\" \(Shell.quote(snapshot))")
-        return lines.joined(separator: "\n")
+        guard !indexed.isEmpty else { return Finding(.ok(L10n.string("Spotlight keeps out of \(wanted.count) folders."))) }
+        return Finding(.manual(L10n.string("Spotlight indexes \(indexed.map(system.tilde).joined(separator: ", ")). In Spotlight's settings press Search Privacy… and drag them into the list.")),
+                       steps: [.open(Settings.spotlight)], items: indexed, marks: false)
     }
 }
 
@@ -134,7 +93,7 @@ public struct DeveloperToolsCheck: Check {
         if context.config.acknowledged.contains(id) { return Finding(.ok(L10n.string("Marked done."))) }
         return Finding(.manual(L10n.string("Turn on your terminal and your editor in Privacy & Security → Developer Tools, then mark it done.")),
                        steps: [.run("/usr/sbin/spctl", ["developer-mode", "enable-terminal"]), .open(Settings.developerTools)],
-                       apps: Self.apps(context))
+                       items: Self.apps(context))
     }
 
     /// The chosen terminal and the editor, when it is an app: what goes on the list.

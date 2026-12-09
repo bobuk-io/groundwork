@@ -61,14 +61,17 @@ public enum Step: Equatable, Sendable {
 public struct Finding: Equatable, Sendable {
     public var state: CheckState
     public var steps: [Step]
-    /// Apps (paths of `.app` bundles) the person drags into the list of System Settings that an
-    /// `.open` step shows: Full Disk Access, Developer Tools. The window offers their icons to drag.
-    public var apps: [String]
+    /// Apps or folders (paths) the person drags into the list of System Settings that an `.open`
+    /// step shows: Developer Tools, Spotlight's Search Privacy. The window offers their icons.
+    public var items: [String]
+    /// A `.manual` finding the person marks done; false when Groundwork sees it done by itself.
+    public var marks: Bool
 
-    public init(_ state: CheckState, steps: [Step] = [], apps: [String] = []) {
+    public init(_ state: CheckState, steps: [Step] = [], items: [String] = [], marks: Bool = true) {
         self.state = state
         self.steps = steps
-        self.apps = apps
+        self.items = items
+        self.marks = marks
     }
 }
 

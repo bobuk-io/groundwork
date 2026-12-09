@@ -343,8 +343,8 @@ struct CheckRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
                 fields
-                if !ready && !result.skipped && !result.finding.apps.isEmpty {
-                    AppTiles(paths: result.finding.apps, tokens: tokens).padding(.top, 4)
+                if !ready && !result.skipped && !result.finding.items.isEmpty {
+                    AppTiles(paths: result.finding.items, tokens: tokens).padding(.top, 4)
                 }
                 if expanded { details }
             }
@@ -366,8 +366,8 @@ struct CheckRow: View {
         let finding = result.finding
         Task {
             await model.open(id)
-            guard !finding.apps.isEmpty else { return }
-            DragGuide.shared.show(apps: finding.apps, list: DragGuide.list(for: finding.steps), theme: .groundwork) { [model, id] in
+            guard !finding.items.isEmpty else { return }
+            DragGuide.shared.show(items: finding.items, steps: finding.steps, theme: .groundwork) { [model, id] in
                 Task { await model.refresh(id) }
             }
         }
@@ -460,8 +460,10 @@ struct CheckRow: View {
                     case .manual:
                         Button(t("Open")) { openSettings() }
                             .buttonStyle(QuietButtonStyle(palette: palette, height: 24))
-                        Button(t("Mark done")) { model.setAcknowledged(id, true) }
-                            .buttonStyle(QuietButtonStyle(palette: palette, prominent: true, height: 24))
+                        if result.finding.marks {
+                            Button(t("Mark done")) { model.setAcknowledged(id, true) }
+                                .buttonStyle(QuietButtonStyle(palette: palette, prominent: true, height: 24))
+                        }
                     case .blocked where !result.finding.steps.isEmpty:
                         Button(t("Open Settings")) { openSettings() }
                             .buttonStyle(QuietButtonStyle(palette: palette, height: 24))
@@ -495,8 +497,10 @@ struct AppTiles: View {
     let tokens: ThemeTokens
 
     var body: some View {
-        HStack(alignment: .center, spacing: 10) {
-            ForEach(paths, id: \.self) { AppTile(path: $0, tokens: tokens) }
+        VStack(alignment: .leading, spacing: 4) {
+            FlowLayout(spacing: 8) {
+                ForEach(paths, id: \.self) { AppTile(path: $0, tokens: tokens) }
+            }
             Text(paths.count == 1 ? t("Drag it into the list in System Settings.") : t("Drag them into the list in System Settings."))
                 .font(.system(size: 11))
                 .foregroundStyle(tokens.mutedColor)

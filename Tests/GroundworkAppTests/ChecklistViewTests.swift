@@ -62,9 +62,12 @@ import Testing
                            "plan", dark: dark, size: NSSize(width: 600, height: 620))
             let apps = ["/System/Applications/Utilities/Terminal.app"]
             for phase in dark ? [0.85] : [0.05, 0.3, 0.52, 0.66, 0.85] {
-                let guide = DragGuideView(apps: apps, list: "Full Disk Access", tokens: theme.tokens, phase: phase)
+                let guide = DragGuideView(items: apps, guide: Guide(steps: [.open(Settings.developerTools)], count: 1), tokens: theme.tokens, phase: phase)
                 try await draw(guide, "guide-\(Int(phase * 100))", dark: dark, size: NSHostingView(rootView: guide).fittingSize)
             }
+            let folders = ["Library/Caches", "Library/Developer", "Library/Application Support"].map { NSHomeDirectory() + "/" + $0 }
+            let spotlight = DragGuideView(items: folders, guide: Guide(steps: [.open(Settings.spotlight)], count: 3), tokens: theme.tokens, phase: 0.66)
+            try await draw(spotlight, "guide-spotlight", dark: dark, size: NSHostingView(rootView: spotlight).fittingSize)
         }
     }
 }

@@ -28,7 +28,10 @@ public struct DemoSystem: System {
         switch (name, arguments.first) {
         case ("xcode-select", "-p"): return Run(status: 0, out: "/Library/Developer/CommandLineTools\n")
         case ("mdutil", _): return Run(status: 0, out: "/System/Volumes/Data:\n\tIndexing enabled.\n")
-        case ("mdfind", _): return Run(status: 0, out: arguments.dropFirst().first == home + "/GitHub" ? "0\n" : "1240\n")
+        case ("mdfind", _):
+            // Hidden folders and GitHub are out of Spotlight already; three folders aren't.
+            let indexed = ["Library/Caches", "Library/Application Support/Code", "Library/Developer/Xcode/DerivedData"].map { home + "/" + $0 }
+            return Run(status: 0, out: indexed.contains(arguments.dropFirst().first ?? "") ? "1240\n" : "0\n")
         case ("tmutil", "destinationinfo"): return Run(status: 0, out: "Name : Backup\nKind : Network\n")
         case ("tmutil", "isexcluded"):
             let lines = arguments.dropFirst().map { ($0.hasSuffix("/.npm") ? "[Excluded]    " : "[Included]    ") + $0 }
@@ -68,7 +71,6 @@ public struct DemoSystem: System {
     }
 
     public func read(_ path: String) -> Swift.Result<Data, ReadProblem> {
-        if path == SpotlightCheck.volumeConfiguration { return .failure(.denied) }
         if path.hasSuffix(".app/Contents/Info.plist"), let id = Self.apps[String(path.dropLast("/Contents/Info.plist".count))] {
             return (try? PropertyListSerialization.data(fromPropertyList: ["CFBundleIdentifier": id], format: .xml, options: 0))
                 .map { .success($0) } ?? .failure(.missing)

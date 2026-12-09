@@ -6,9 +6,10 @@ import SwiftUI
 
 private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
 
-/// Beside System Settings, after Open: a small panel that shows, again and again, the app's icon
-/// dragged into the list and switched on, with the real icons under it to drag from. It closes
-/// when the person comes back to Groundwork (which then checks again) or presses Esc.
+/// Beside System Settings, after Open: a small panel that shows, again and again, an icon dragged
+/// into the list (and switched on, where the list has switches), with the real icons under it to
+/// drag from. It closes when the person comes back to Groundwork (which then checks again) or
+/// presses Esc.
 @MainActor final class DragGuide {
     static let shared = DragGuide()
 
@@ -16,25 +17,15 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
     private var activation: NSObjectProtocol?
     private var placing: Task<Void, Never>?
 
-    /// The list an `.open` step shows, by its name in System Settings.
-    static func list(for steps: [Step]) -> String {
-        for step in steps {
-            if case .open(let url) = step {
-                if url == Settings.developerTools { return t("Developer Tools") }
-            }
-        }
-        return t("The list")
-    }
-
-    func show(apps: [String], list: String, theme: ThemeStore, onReturn: @escaping @MainActor () -> Void) {
+    func show(items: [String], steps: [Step], theme: ThemeStore, onReturn: @escaping @MainActor () -> Void) {
         close()
-        guard !apps.isEmpty else { return }
+        guard !items.isEmpty else { return }
         let panel = BobukPanel(kind: .floating)
         panel.bindTheme(theme)
         // The person works in System Settings meanwhile: losing key status must not close it.
         panel.dismissesOnResignKey = false
         panel.onDismiss = { [weak self] _ in self?.close() }
-        let view = DragGuideView(apps: apps, list: list, tokens: theme.tokens)
+        let view = DragGuideView(items: items, guide: Guide(steps: steps, count: items.count), tokens: theme.tokens)
         let host = NSHostingView(rootView: view)
         let size = host.fittingSize
         host.frame = NSRect(origin: .zero, size: size)
@@ -100,9 +91,35 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
     }
 }
 
+/// What the panel says for the list an `.open` step shows, and whether its rows have switches.
+struct Guide: Equatable {
+    var title: String
+    var hint: String
+    var switches: Bool
+
+    init(steps: [Step], count: Int) {
+        let url = steps.lazy.compactMap { step -> String? in if case .open(let url) = step { url } else { nil } }.first
+        switch url {
+        case Settings.developerTools:
+            title = t("Developer Tools")
+            hint = count == 1 ? t("Drag the icon into the list, then switch it on.") : t("Drag the icons into the list, then switch them on.")
+            switches = true
+        case Settings.spotlight:
+            title = t("Spotlight")
+            hint = count == 1 ? t("Press Search Privacy…, then drag the folder into the list.")
+                              : t("Press Search Privacy…, then drag the folders into the list.")
+            switches = false
+        default:
+            title = t("The list")
+            hint = count == 1 ? t("Drag it into the list in System Settings.") : t("Drag them into the list in System Settings.")
+            switches = false
+        }
+    }
+}
+
 struct DragGuideView: View {
-    let apps: [String]
-    let list: String
+    let items: [String]
+    let guide: Guide
     let tokens: ThemeTokens
     /// One moment of the drawing instead of the loop, for previews.
     var phase: Double?
@@ -110,18 +127,17 @@ struct DragGuideView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(list)
+                Text(guide.title)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(tokens.inkColor)
-                Text(apps.count == 1 ? t("Drag the icon into the list, then switch it on.")
-                                     : t("Drag the icons into the list, then switch them on."))
+                Text(guide.hint)
                     .font(.system(size: 12))
                     .foregroundStyle(tokens.mutedColor)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            DragDemo(path: apps[0], tokens: tokens, phase: phase)
-            HStack(spacing: 8) {
-                ForEach(apps, id: \.self) { AppTile(path: $0, tokens: tokens) }
+            DragDemo(path: items[0], switches: guide.switches, tokens: tokens, phase: phase)
+            FlowLayout(spacing: 8) {
+                ForEach(items, id: \.self) { AppTile(path: $0, tokens: tokens) }
             }
             Text(t("Back in Groundwork, it checks again. Esc closes this."))
                 .font(.system(size: 11))
@@ -129,14 +145,15 @@ struct DragGuideView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(16)
-        .frame(width: 300, alignment: .leading)
+        .frame(width: 320, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 12).fill(tokens.panelColor))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(tokens.lineColor))
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
 
-/// An app's icon and name, dragged as the app itself: what a list of System Settings takes.
+/// An app's or a folder's icon and name, dragged as the item itself: what a list of System
+/// Settings takes.
 struct AppTile: View {
     let path: String
     let tokens: ThemeTokens
@@ -163,7 +180,7 @@ struct AppTile: View {
         .contentShape(Rectangle())
         .onDrag { NSItemProvider(object: URL(fileURLWithPath: path) as NSURL) }
         .onHover { inside in if inside { NSCursor.openHand.push() } else { NSCursor.pop() } }
-        .help(t("Drag \(name) into the list in System Settings."))
+        .help(t("Drag \(name) into the list in System Settings.") + "\n" + path)
         .accessibilityLabel(name)
     }
 }
@@ -173,6 +190,8 @@ struct AppTile: View {
 /// the last frame and an arrow.
 struct DragDemo: View {
     let path: String
+    /// The list's rows have switches (Developer Tools); Spotlight's Search Privacy has none.
+    var switches = true
     let tokens: ThemeTokens
     var phase: Double?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -206,11 +225,13 @@ struct DragDemo: View {
         let landed = phase >= 0.58
         let over = phase >= 0.46 && phase < 0.58
         let toToggle = Self.ease(Self.span(phase, 0.60, 0.72))
-        let on = phase >= 0.76
+        let on = switches && phase >= 0.76
         let fade = 1 - Self.span(phase, 0.94, 1.0)
         let icon = NSWorkspace.shared.icon(forFile: path)
         let carried = CGPoint(x: Self.source.x + (Self.drop.x - Self.source.x) * moving, y: Self.source.y + (Self.drop.y - Self.source.y) * moving)
-        let pointer = landed ? CGPoint(x: Self.drop.x + (Self.toggle.x - Self.drop.x) * toToggle, y: Self.drop.y) : carried
+        // After the drop the pointer goes to the switch, or out of the way where there is none.
+        let rest = switches ? Self.toggle : CGPoint(x: 150, y: Self.drop.y + 6)
+        let pointer = landed ? CGPoint(x: Self.drop.x + (rest.x - Self.drop.x) * toToggle, y: Self.drop.y + (rest.y - Self.drop.y) * toToggle) : carried
         return ZStack(alignment: .topLeading) {
             // The list.
             VStack(spacing: 0) {
@@ -222,7 +243,7 @@ struct DragDemo: View {
                     Image(nsImage: icon).resizable().frame(width: 18, height: 18)
                     Text(AppTile.name(path)).font(.system(size: 11, weight: .medium)).foregroundStyle(tokens.inkColor)
                     Spacer()
-                    switchDrawing(on: on)
+                    if switches { switchDrawing(on: on) }
                 }
                 .padding(.horizontal, 10)
                 .frame(height: 30)
@@ -270,7 +291,7 @@ struct DragDemo: View {
                     .shadow(color: .black.opacity(0.25), radius: 1)
                     // The hand holds the icon by its corner; the arrow's tip is on what it points at.
                     .position(x: pointer.x + (landed ? 5 : 12), y: pointer.y + (landed ? 7 : 12))
-                    .scaleEffect(phase >= 0.73 && phase < 0.77 ? 0.85 : 1, anchor: .center)
+                    .scaleEffect(switches && phase >= 0.73 && phase < 0.77 ? 0.85 : 1, anchor: .center)
                     .opacity(fade)
             }
         }
@@ -281,7 +302,7 @@ struct DragDemo: View {
             RoundedRectangle(cornerRadius: 4).fill(tokens.mutedColor.opacity(0.35)).frame(width: 18, height: 18)
             RoundedRectangle(cornerRadius: 3).fill(tokens.mutedColor.opacity(0.25)).frame(width: width, height: 7)
             Spacer()
-            switchDrawing(on: on)
+            if switches { switchDrawing(on: on) }
         }
         .padding(.horizontal, 10)
         .frame(height: 30)
@@ -301,4 +322,33 @@ struct DragDemo: View {
     }
 
     static func ease(_ x: Double) -> Double { x < 0.5 ? 2 * x * x : 1 - pow(-2 * x + 2, 2) / 2 }
+}
+
+/// Tiles in lines, as many as fit the width.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, line: CGFloat = 0, widest: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x > 0 && x + size.width > width { y += line + spacing; x = 0; line = 0 }
+            x += size.width + spacing
+            line = max(line, size.height)
+            widest = max(widest, x - spacing)
+        }
+        return CGSize(width: proposal.width ?? widest, height: y + line)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, line: CGFloat = 0
+        for view in subviews {
+            let size = view.sizeThatFits(.unspecified)
+            if x > bounds.minX && x + size.width > bounds.maxX { y += line + spacing; x = bounds.minX; line = 0 }
+            view.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
+            x += size.width + spacing
+            line = max(line, size.height)
+        }
+    }
 }
