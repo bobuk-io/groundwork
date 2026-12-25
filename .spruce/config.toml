@@ -4,3 +4,7 @@ main = "local"
 
 [journal]
 push = "metadata"
+
+# Settings of the release script (names, addresses, the version), no secrets: they belong in git.
+[paths]
+rules = ["source release.env", "source version.env"]
