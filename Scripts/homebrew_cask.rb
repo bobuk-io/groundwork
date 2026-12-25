@@ -4,7 +4,7 @@ cask "groundwork" do
 
   url "https://github.com/bobuk-io/groundwork/releases/download/v#{version}/Groundwork-#{version}-universal.zip"
   name "Groundwork"
-  desc "Checklist that makes a new Mac ready for code"
+  desc "Checklist that makes a new computer ready for code"
   homepage "https://bobuk.io/apps/groundwork/"
 
   livecheck do
