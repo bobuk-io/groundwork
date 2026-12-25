@@ -5,7 +5,7 @@ let package = Package(
     name: "Groundwork",
     defaultLocalization: "en",
     platforms: [.macOS(.v14)],
-    dependencies: [.package(path: "Vendor/BobukKit")],
+    dependencies: [.package(url: "https://github.com/bobuk-io/BobukKit.git", branch: "main")],
     targets: [
         // Pure logic: the checks, what they find and the steps that fix it. No AppKit.
         .target(name: "GroundworkCore", dependencies: [.product(name: "BobukCore", package: "BobukKit")],

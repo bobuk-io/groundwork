@@ -90,8 +90,32 @@ Scripts/package_app.sh            # build/Groundwork.app
 `--demo` opens the window on a made-up Mac, for screenshots (`--demo --show plan`, `terminal`,
 `settings` or `guide` opens that part too, and `--snapshot <folder>` saves every window as PNG and quits); `GROUNDWORK_LANGUAGE=ru` (or `uk`,
 `en`) picks one language. `Scripts/localize.py` writes the English strings from the code and
-checks the Russian and Ukrainian ones. Shared UI and the release kit
-come from [BobukKit](https://github.com/bobuk-io/BobukKit) (`Vendor/BobukKit`, `Scripts/release`).
+checks the Russian and Ukrainian ones.
+
+### BobukKit
+
+Shared UI and the release kit come from [BobukKit](https://github.com/bobuk-io/BobukKit), a public
+SwiftPM dependency on its `main` branch. The tracked `Package.resolved` pins one exact revision for
+both the Swift package and the release scripts (`Scripts/release/` and the kit's entry points in
+`Scripts/`). No GitHub account or sibling checkout is needed.
+
+```sh
+Scripts/check.sh --locked              # swift build, swift test and the kit's tests at the pinned revision
+Scripts/check.sh                       # new cycle: pin the kit's current main, sync the scripts, same checks
+Scripts/update_bobukkit.sh --check     # read-only: lock, source, checkout and managed scripts
+Scripts/release/test_spm_consumer.sh   # offline contract test, under a minute
+Scripts/release/verify_spm_build.sh    # clean builds, all tests and a universal bundle; several minutes
+```
+
+Use `--locked` to repeat checks: reviews, packaging and releases build only the committed revision.
+A new cycle that moves the pin needs a new commit with `Package.resolved` and `Scripts/` together,
+after the checks pass.
+
+The component catalog and the recipes of the pinned revision are in `.build/checkouts/BobukKit/`
+(`README.md`, `AGENTS.md`, `COOKBOOK.md`) after `Scripts/check.sh --locked` or
+`swift package resolve`. Read them before adding windows, panels or controls. Never edit that
+checkout or the managed scripts: change shared code in the BobukKit repository, then start a new
+cycle here. For errors, see "Recovery" in [Scripts/release/README.md](Scripts/release/README.md).
 
 ## License
 

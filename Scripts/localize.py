@@ -16,12 +16,15 @@ LANGUAGES = ["ru", "uk"]
 
 def keys():
     out = tempfile.mkdtemp(prefix="groundwork-strings")
-    subprocess.run(["swift", "build", "-Xswiftc", "-emit-localized-strings", "-Xswiftc", "-emit-localized-strings-path",
+    subprocess.run(["swift", "build", "--force-resolved-versions", "-Xswiftc", "-emit-localized-strings",
+                    "-Xswiftc", "-emit-localized-strings-path",
                     "-Xswiftc", out], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
     found = {}
+    own = os.path.realpath(os.path.join(ROOT, "Sources")) + os.sep
     for path in sorted(glob.glob(out + "/*.stringsdata")):
         data = json.load(open(path))
-        if "/Vendor/" in data["source"]:
+        # Only Groundwork's own strings: BobukKit is built from .build/checkouts.
+        if not os.path.realpath(data["source"]).startswith(own):
             continue
         for entry in data["tables"].get("Localizable", []):
             found.setdefault(entry["key"], os.path.basename(data["source"]))

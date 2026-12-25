@@ -3,11 +3,13 @@
 - Groundwork makes a new Mac ready for code: a checklist window of checks, each one inspecting
   the Mac and offering a fix. Bundle identifier `io.bobuk.groundwork`; repository
   `bobuk-io/groundwork`.
-- Shared UI and infrastructure come from BobukKit (`Vendor/BobukKit`, read-only); read
-  `Vendor/BobukKit/README.md` and `Vendor/BobukKit/COOKBOOK.md` before adding windows, controls,
-  file stores or processes here, and follow the Project rules (the root `AGENTS.md` of the
-  bobuk-io workspace). `Scripts/release/` is a managed copy of BobukKit's `ReleaseKit`; never
-  edit it here. A new kit comes in with `Scripts/update_bobukkit.sh`.
+- Shared UI and infrastructure come from BobukKit, a SwiftPM package pinned in `Package.resolved`;
+  read `README.md`, `AGENTS.md` and `COOKBOOK.md` in `.build/checkouts/BobukKit/` (read-only; there
+  after `Scripts/check.sh --locked`) before adding windows, controls, file stores or processes here,
+  and follow the Project rules (the root `AGENTS.md` of the bobuk-io workspace). `Scripts/release/`
+  and the kit's entry points in `Scripts/` are managed copies of BobukKit's `ReleaseKit` at the same
+  revision; never edit them here. A new kit comes in with `Scripts/check.sh`; repeat checks with
+  `Scripts/check.sh --locked`.
 - A check is a type in `GroundworkCore` (`Check`): `inspect` returns a `Finding` (state and the
   `Step`s that fix it) and never changes anything. Only `Fixer.perform` runs steps. Every
   touch of the Mac goes through `System`; tests use `FakeSystem`, never the real Mac.
