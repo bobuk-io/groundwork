@@ -5,6 +5,10 @@ main = "local"
 [journal]
 push = "metadata"
 
-# Settings of the release script (names, addresses, the version), no secrets: they belong in git.
+# Public release facts (app name, bundle id, version, build number), not secrets:
+# Scripts/release reads them from git. Only these two files in the root.
 [paths]
-rules = ["source release.env", "source version.env"]
+rules = [
+  "source /release.env",
+  "source /version.env",
+]
