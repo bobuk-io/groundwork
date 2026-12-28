@@ -4,17 +4,17 @@ import Foundation
 public struct CommandLineToolsCheck: Check {
     public let id = "tools.clt"
     public let group = CheckGroup.tools
-    public let title = L10n.string("Command Line Tools")
-    public let why = L10n.string("git, clang, make and the SDK; Homebrew and most toolchains need them.")
+    public let title = L("Command Line Tools")
+    public let why = L("git, clang, make and the SDK; Homebrew and most toolchains need them.")
 
     public init() {}
 
     public func inspect(_ context: Context) async -> Finding {
         if context.facts.developerTools {
             let path = await context.system.run("/usr/bin/xcode-select", ["-p"])
-            return Finding(.ok(L10n.string("Installed at \(path.text).")))
+            return Finding(.ok(L("Installed at \(path.text).")))
         }
-        return Finding(.needed(L10n.string("Not installed. macOS shows its installer; come back when it is done.")),
+        return Finding(.needed(L("Not installed. macOS shows its installer; come back when it is done.")),
                        steps: [.run("/usr/bin/xcode-select", ["--install"])])
     }
 }
@@ -22,8 +22,8 @@ public struct CommandLineToolsCheck: Check {
 public struct HomebrewCheck: Check {
     public let id = "tools.homebrew"
     public let group = CheckGroup.tools
-    public let title = L10n.string("Homebrew")
-    public let why = L10n.string("The package manager everything else here installs with.")
+    public let title = L("Homebrew")
+    public let why = L("The package manager everything else here installs with.")
 
     public static let installer = "https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
 
@@ -31,7 +31,7 @@ public struct HomebrewCheck: Check {
 
     public func inspect(_ context: Context) async -> Finding {
         if let brew = context.facts.brew {
-            return Finding(.ok(L10n.string("Installed at \(brew).")))
+            return Finding(.ok(L("Installed at \(brew).")))
         }
         // The installer asks for the password and to press Return: it goes to Terminal. Then the
         // shell learns where brew is.
@@ -44,7 +44,7 @@ public struct HomebrewCheck: Check {
           fi
         done
         """
-        return Finding(.needed(L10n.string("Not installed. Its installer runs in the terminal: it asks for your password.")),
+        return Finding(.needed(L("Not installed. Its installer runs in the terminal: it asks for your password.")),
                        steps: [.terminal(script)])
     }
 }
@@ -53,15 +53,15 @@ public struct HomebrewCheck: Check {
 public struct BrewPackagesCheck: Check {
     public let id = "tools.packages"
     public let group = CheckGroup.tools
-    public let title = L10n.string("Your Homebrew packages")
-    public let why = L10n.string("The command-line tools and apps you use every day, as listed in Settings.")
+    public let title = L("Your Homebrew packages")
+    public let why = L("The command-line tools and apps you use every day, as listed in Settings.")
 
     public init() {}
 
     public func inspect(_ context: Context) async -> Finding {
         let formulae = context.config.formulae, casks = context.config.casks
-        guard !formulae.isEmpty || !casks.isEmpty else { return Finding(.off(L10n.string("No packages listed in Settings."))) }
-        guard let brew = context.facts.brew else { return Finding(.blocked(L10n.string("Install Homebrew first."))) }
+        guard !formulae.isEmpty || !casks.isEmpty else { return Finding(.off(L("No packages listed in Settings."))) }
+        guard let brew = context.facts.brew else { return Finding(.blocked(L("Install Homebrew first."))) }
         let system = context.system
         let haveFormulae = Set(await system.run(brew, ["list", "--formula", "-1"]).out.split(whereSeparator: \.isNewline).map(String.init))
         let haveCasks = Set(await system.run(brew, ["list", "--cask", "-1"]).out.split(whereSeparator: \.isNewline).map(String.init))
@@ -72,11 +72,11 @@ public struct BrewPackagesCheck: Check {
         }
         let missingCasks = casks.filter { !haveCasks.contains(Self.shortName($0)) }
         let missing = missingFormulae + missingCasks
-        guard !missing.isEmpty else { return Finding(.ok(L10n.string("All \(formulae.count + casks.count) installed."))) }
+        guard !missing.isEmpty else { return Finding(.ok(L("All \(formulae.count + casks.count) installed."))) }
         var lines: [String] = []
         if !missingFormulae.isEmpty { lines.append(Shell.command("brew", ["install"] + missingFormulae)) }
         if !missingCasks.isEmpty { lines.append(Shell.command("brew", ["install", "--cask"] + missingCasks)) }
-        return Finding(.needed(L10n.string("Not installed: \(missing.joined(separator: ", ")). They install in the terminal: some ask for your password.")),
+        return Finding(.needed(L("Not installed: \(missing.joined(separator: ", ")). They install in the terminal: some ask for your password.")),
                        steps: [.terminal(lines.joined(separator: " && "))])
     }
 
@@ -100,8 +100,8 @@ public struct BrewPackagesCheck: Check {
 public struct TouchIDSudoCheck: Check {
     public let id = "tools.touchid"
     public let group = CheckGroup.tools
-    public let title = L10n.string("Touch ID for sudo")
-    public let why = L10n.string("sudo asks for your finger instead of the password, in Groundwork and in every terminal. The password still works when Touch ID can't be used.")
+    public let title = L("Touch ID for sudo")
+    public let why = L("sudo asks for your finger instead of the password, in Groundwork and in every terminal. The password still works when Touch ID can't be used.")
 
     public static let local = "/etc/pam.d/sudo_local"
     public static let template = "/etc/pam.d/sudo_local.template"
@@ -119,12 +119,12 @@ public struct TouchIDSudoCheck: Check {
     public func inspect(_ context: Context) async -> Finding {
         let system = context.system
         let text = (try? system.read(Self.local).get()).map { String(decoding: $0, as: UTF8.self) } ?? ""
-        if Self.enabled(text) { return Finding(.ok(L10n.string("sudo asks for Touch ID first."))) }
+        if Self.enabled(text) { return Finding(.ok(L("sudo asks for Touch ID first."))) }
         let biometrics = await system.run("/usr/bin/bioutil", ["-r", "-s"])
         guard biometrics.out.contains("Biometrics functionality: 1") else {
-            return Finding(.off(L10n.string("This Mac has no Touch ID.")))
+            return Finding(.off(L("This Mac has no Touch ID.")))
         }
-        return Finding(.needed(L10n.string("sudo asks for the password; a line in /etc/pam.d/sudo_local makes it ask for Touch ID.")),
+        return Finding(.needed(L("sudo asks for the password; a line in /etc/pam.d/sudo_local makes it ask for Touch ID.")),
                        steps: [.root(Self.script)])
     }
 

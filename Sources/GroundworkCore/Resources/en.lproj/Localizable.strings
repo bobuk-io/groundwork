@@ -1,67 +1,8 @@
-/* Groundwork in English: written by Scripts/localize.py from the code. */
-
-/* AppChecks.swift */
-"Install Homebrew first: %@ comes from it." = "Install Homebrew first: %@ comes from it.";
-"Homebrew installs it in the terminal." = "Homebrew installs it in the terminal.";
-"The App Store opens on its page." = "The App Store opens on its page.";
-"%@ isn't installed. %@" = "%@ isn't installed. %@";
-"%@ isn't here, and Groundwork doesn't know how to install it." = "%@ isn't here, and Groundwork doesn't know how to install it.";
-"Your terminal" = "Your terminal";
-"The steps that ask questions (passwords, sign-ins) open in a window of it." = "The steps that ask questions (passwords, sign-ins) open in a window of it.";
-"Terminal" = "Terminal";
-"%@, %@." = "%@, %@.";
-"Your editor" = "Your editor";
-"Git, the shell and Finder open it for you once it is chosen here." = "Git, the shell and Finder open it for you once it is chosen here.";
-"Editor" = "Editor";
-"Choose your editor here: $EDITOR says %@." = "Choose your editor here: $EDITOR says %@.";
-"Choose your editor here." = "Choose your editor here.";
-"Git and the shell open your editor" = "Git and the shell open your editor";
-"A commit message, git rebase -i, crontab -e and the like open in it, and wait until you close the file." = "A commit message, git rebase -i, crontab -e and the like open in it, and wait until you close the file.";
-"git has no editor of its own" = "git has no editor of its own";
-"git opens %@" = "git opens %@";
-"$EDITOR isn't set" = "$EDITOR isn't set";
-"$EDITOR is %@" = "$EDITOR is %@";
-"%@. Both will open %@." = "%@. Both will open %@.";
-"git and $EDITOR open %@." = "git and $EDITOR open %@.";
-"Install the Command Line Tools first." = "Install the Command Line Tools first.";
-"%@ has no command that waits for a file: git and the shell keep theirs." = "%@ has no command that waits for a file: git and the shell keep theirs.";
-"Install %@ first." = "Install %@ first.";
-"Choose your editor first." = "Choose your editor first.";
-"Code files open in your editor" = "Code files open in your editor";
-"Double-click a .json, .py or .md and it opens where you write code, not in Xcode or TextEdit." = "Double-click a .json, .py or .md and it opens where you write code, not in Xcode or TextEdit.";
-"%@ runs in the terminal: Finder keeps its apps." = "%@ runs in the terminal: Finder keeps its apps.";
-"These open in other apps: %@." = "These open in other apps: %@.";
-"%lld kinds of code files open in %@." = "%lld kinds of code files open in %@.";
-"Can't read %@/Contents/Info.plist." = "Can't read %@/Contents/Info.plist.";
+/* English: written by Scripts/release/localize.py from the code. */
 
 /* AppDelegate.swift */
-"About Groundwork" = "About Groundwork";
-"Settings…" = "Settings…";
-"Hide Groundwork" = "Hide Groundwork";
-"Quit Groundwork" = "Quit Groundwork";
-"Edit" = "Edit";
-"Undo" = "Undo";
-"Redo" = "Redo";
-"Cut" = "Cut";
-"Copy" = "Copy";
-"Paste" = "Paste";
-"Select All" = "Select All";
-"Window" = "Window";
-"Checklist" = "Checklist";
-"Minimize" = "Minimize";
 "Settings" = "Settings";
-
-/* Catalog.swift */
-"skipped" = "skipped";
-"Nothing to fix." = "Nothing to fix.";
-"%lld to fix: open Groundwork and press Fix." = "%lld to fix: open Groundwork and press Fix.";
-
-/* Check.swift */
-"Speed" = "Speed";
-"macOS for code" = "macOS for code";
-"Tools" = "Tools";
-"Terminal and editor" = "Terminal and editor";
-"Git, SSH and dotfiles" = "Git, SSH and dotfiles";
+"Checklist" = "Checklist";
 
 /* ChecklistModel.swift */
 "Password for %u:" = "Password for %u:";
@@ -69,26 +10,27 @@
 /* ChecklistView.swift */
 "Settings can't be read, so nothing is saved: %@" = "Settings can't be read, so nothing is saved: %@";
 "Show" = "Show";
+"To do · %@" = "To do · %@";
+"All · %@" = "All · %@";
 "Check again" = "Check again";
 "Look at the whole Mac again · ⌘R" = "Look at the whole Mac again · ⌘R";
 "Fix…" = "Fix…";
-"Fix %lld…" = "Fix %lld…";
+"Fix %@…" = "Fix %@…";
 "Shows every change first: nothing runs until you press Run · ⌘↩" = "Shows every change first: nothing runs until you press Run · ⌘↩";
-"To do · %lld" = "To do · %lld";
-"All · %lld" = "All · %lld";
 "Looking at this Mac…" = "Looking at this Mac…";
 "Ready for code" = "Ready for code";
-"%lld to go" = "%lld to go";
+"%@ to go" = "%@ to go";
 "Nothing changes until you press Run." = "Nothing changes until you press Run.";
-"%lld of %lld ready" = "%lld of %lld ready";
-"%lld skipped" = "%lld skipped";
+"%@ of %@ ready" = "%@ of %@ ready";
+"%@ skipped" = "%@ skipped";
 "Nothing left to do" = "Nothing left to do";
 "Every check passes, or is off by your choice." = "Every check passes, or is off by your choice.";
 "Show all checks" = "Show all checks";
-"Checks" = "Checks";
 "ready" = "ready";
+"skipped" = "skipped";
 "to do" = "to do";
-"%lld of %lld" = "%lld of %lld";
+"Checks" = "Checks";
+"%@ of %@" = "%@ of %@";
 "As you" = "As you";
 "As administrator" = "As administrator";
 "In %@" = "In %@";
@@ -102,13 +44,13 @@
 "open %@" = "open %@";
 "restart %@" = "restart %@";
 "Skipped: Fix leaves it alone." = "Skipped: Fix leaves it alone.";
-"Included in Fix." = "Included in Fix.";
-"Ready" = "Ready";
-"Off" = "Off";
 "Include" = "Include";
 "Skip" = "Skip";
 "Hide details" = "Hide details";
 "Show details" = "Show details";
+"Included in Fix." = "Included in Fix.";
+"Ready" = "Ready";
+"Off" = "Off";
 "Fix takes care of it again." = "Fix takes care of it again.";
 "Fix leaves it alone." = "Fix leaves it alone.";
 "Open" = "Open";
@@ -122,18 +64,94 @@
 "On this Mac" = "On this Mac";
 "Not installed: Fix installs it" = "Not installed: Fix installs it";
 "Fix “%@”" = "Fix “%@”";
-"Fix %lld checks" = "Fix %lld checks";
+"Fix %@ checks" = "Fix %@ checks";
 "This is everything Groundwork will do. Nothing has run yet." = "This is everything Groundwork will do. Nothing has run yet.";
 "Cancel" = "Cancel";
 "Run" = "Run";
 "Last run: something failed" = "Last run: something failed";
 "Last run" = "Last run";
 
+/* DragGuide.swift */
+"Developer Tools" = "Developer Tools";
+"Drag the icon into the list, then switch it on." = "Drag the icon into the list, then switch it on.";
+"Drag the icons into the list, then switch them on." = "Drag the icons into the list, then switch them on.";
+"Full Disk Access" = "Full Disk Access";
+"Drag the icon into the list, switch it on, and let macOS quit and reopen Groundwork." = "Drag the icon into the list, switch it on, and let macOS quit and reopen Groundwork.";
+"The list" = "The list";
+"Back in Groundwork, it checks again. Esc closes this." = "Back in Groundwork, it checks again. Esc closes this.";
+"Drag %@ into the list in System Settings." = "Drag %@ into the list in System Settings.";
+"The icon is dragged into the list and switched on." = "The icon is dragged into the list and switched on.";
+
+/* MiniTerminal.swift */
+"✗ Groundwork couldn't open a terminal." = "✗ Groundwork couldn't open a terminal.";
+"Steps as administrator" = "Steps as administrator";
+"They run with sudo in Groundwork's own terminal: confirm with Touch ID, or type your Mac's password when it asks. The password goes to sudo only and is never kept." = "They run with sudo in Groundwork's own terminal: confirm with Touch ID, or type your Mac's password when it asks. The password goes to sudo only and is never kept.";
+"Type here, Return sends it" = "Type here, Return sends it";
+"Password" = "Password";
+"Done." = "Done.";
+"Ended with an error (%@)." = "Ended with an error (%@).";
+"Stop" = "Stop";
+"Close" = "Close";
+
+/* SettingsView.swift */
+"Terminal" = "Terminal";
+"Editor" = "Editor";
+"Terminal and editor" = "Terminal and editor";
+"Steps that ask questions open in your terminal. Git, $EDITOR and Finder open your editor." = "Steps that ask questions open in your terminal. Git, $EDITOR and Finder open your editor.";
+"Homebrew formulae" = "Homebrew formulae";
+"One a line. A tool installed another way (mise, cargo, uv) counts as installed." = "One a line. A tool installed another way (mise, cargo, uv) counts as installed.";
+"Homebrew casks (apps)" = "Homebrew casks (apps)";
+"More folders to keep out of Spotlight" = "More folders to keep out of Spotlight";
+"One a line, like ~/Recordings. Groundwork already knows code folders, caches, agents, editors and browsers." = "One a line, like ~/Recordings. Groundwork already knows code folders, caches, agents, editors and browsers.";
+"Appearance" = "Appearance";
+
+/* AppChecks.swift */
+"%@ isn't here, and Groundwork doesn't know how to install it." = "%@ isn't here, and Groundwork doesn't know how to install it.";
+"Install Homebrew first: %@ comes from it." = "Install Homebrew first: %@ comes from it.";
+"Homebrew installs it in the terminal." = "Homebrew installs it in the terminal.";
+"The App Store opens on its page." = "The App Store opens on its page.";
+"%@ isn't installed. %@" = "%@ isn't installed. %@";
+"Your terminal" = "Your terminal";
+"The steps that ask questions (passwords, sign-ins) open in a window of it." = "The steps that ask questions (passwords, sign-ins) open in a window of it.";
+"%@, %@." = "%@, %@.";
+"Your editor" = "Your editor";
+"Git, the shell and Finder open it for you once it is chosen here." = "Git, the shell and Finder open it for you once it is chosen here.";
+"Choose your editor here: $EDITOR says %@." = "Choose your editor here: $EDITOR says %@.";
+"Choose your editor here." = "Choose your editor here.";
+"Git and the shell open your editor" = "Git and the shell open your editor";
+"A commit message, git rebase -i, crontab -e and the like open in it, and wait until you close the file." = "A commit message, git rebase -i, crontab -e and the like open in it, and wait until you close the file.";
+"Choose your editor first." = "Choose your editor first.";
+"Install %@ first." = "Install %@ first.";
+"%@ has no command that waits for a file: git and the shell keep theirs." = "%@ has no command that waits for a file: git and the shell keep theirs.";
+"Install the Command Line Tools first." = "Install the Command Line Tools first.";
+"git has no editor of its own" = "git has no editor of its own";
+"git opens %@" = "git opens %@";
+"$EDITOR isn't set" = "$EDITOR isn't set";
+"$EDITOR is %@" = "$EDITOR is %@";
+"git and $EDITOR open %@." = "git and $EDITOR open %@.";
+"%@. Both will open %@." = "%@. Both will open %@.";
+"Code files open in your editor" = "Code files open in your editor";
+"Double-click a .json, .py or .md and it opens where you write code, not in Xcode or TextEdit." = "Double-click a .json, .py or .md and it opens where you write code, not in Xcode or TextEdit.";
+"%@ runs in the terminal: Finder keeps its apps." = "%@ runs in the terminal: Finder keeps its apps.";
+"Can't read %@/Contents/Info.plist." = "Can't read %@/Contents/Info.plist.";
+"%@ kinds of code files open in %@." = "%@ kinds of code files open in %@.";
+"These open in other apps: %@." = "These open in other apps: %@.";
+
+/* Catalog.swift */
+"Nothing to fix." = "Nothing to fix.";
+"%@ to fix: open Groundwork and press Fix." = "%@ to fix: open Groundwork and press Fix.";
+
+/* Check.swift */
+"Speed" = "Speed";
+"macOS for code" = "macOS for code";
+"Tools" = "Tools";
+"Git, SSH and dotfiles" = "Git, SSH and dotfiles";
+
 /* DefaultsChecks.swift */
-"Not set yet." = "Not set yet.";
-"%lld of %lld values aren't set." = "%lld of %lld values aren't set.";
 "Set. %@" = "Set. %@";
 "Set." = "Set.";
+"Not set yet." = "Not set yet.";
+"%@ of %@ values aren't set." = "%@ of %@ values aren't set.";
 "Show every file extension" = "Show every file extension";
 "main.ts and main.js shouldn't look the same in Finder." = "main.ts and main.js shouldn't look the same in Finder.";
 "Show hidden files in Finder" = "Show hidden files in Finder";
@@ -157,17 +175,6 @@
 "Screenshots in ~/Pictures/Screenshots" = "Screenshots in ~/Pictures/Screenshots";
 "Not on the Desktop, between your files." = "Not on the Desktop, between your files.";
 
-/* DragGuide.swift */
-"Developer Tools" = "Developer Tools";
-"Drag the icon into the list, then switch it on." = "Drag the icon into the list, then switch it on.";
-"Drag the icons into the list, then switch them on." = "Drag the icons into the list, then switch them on.";
-"Full Disk Access" = "Full Disk Access";
-"Drag the icon into the list, switch it on, and let macOS quit and reopen Groundwork." = "Drag the icon into the list, switch it on, and let macOS quit and reopen Groundwork.";
-"The list" = "The list";
-"Back in Groundwork, it checks again. Esc closes this." = "Back in Groundwork, it checks again. Esc closes this.";
-"Drag %@ into the list in System Settings." = "Drag %@ into the list in System Settings.";
-"The icon is dragged into the list and switched on." = "The icon is dragged into the list and switched on.";
-
 /* Fixer.swift */
 "Groundwork: the steps that need you." = "Groundwork: the steps that need you.";
 "Done. Back in Groundwork, press Check again." = "Done. Back in Groundwork, press Check again.";
@@ -188,8 +195,8 @@
 "Name" = "Name";
 "Email" = "Email";
 "%@ <%@>" = "%@ <%@>";
-"Not set: it will be %@ <%@>." = "Not set: it will be %@ <%@>.";
 "Not set. Type your name and email here." = "Not set. Type your name and email here.";
+"Not set: it will be %@ <%@>." = "Not set: it will be %@ <%@>.";
 "Sensible git defaults" = "Sensible git defaults";
 "New repositories start on main, the first push of a branch sets its upstream, fetch drops branches deleted on the server." = "New repositories start on main, the first push of a branch sets its upstream, fetch drops branches deleted on the server.";
 "Not set: %@." = "Not set: %@.";
@@ -204,51 +211,31 @@
 "No key in ~/.ssh and no SSH agent. A new one is made in the terminal: it asks for a passphrase." = "No key in ~/.ssh and no SSH agent. A new one is made in the terminal: it asks for a passphrase.";
 "Signed in to GitHub CLI" = "Signed in to GitHub CLI";
 "gh opens pull requests and clones private repositories; git can use it to sign in over HTTPS." = "gh opens pull requests and clones private repositories; git can use it to sign in over HTTPS.";
-"Not signed in. gh asks in the terminal; a browser finishes it." = "Not signed in. gh asks in the terminal; a browser finishes it.";
 "gh isn't installed: add gh to your Homebrew packages." = "gh isn't installed: add gh to your Homebrew packages.";
+"Not signed in. gh asks in the terminal; a browser finishes it." = "Not signed in. gh asks in the terminal; a browser finishes it.";
 "Your dotfiles" = "Your dotfiles";
 "Your shell, editor and tool settings, as you keep them in a repository." = "Your shell, editor and tool settings, as you keep them in a repository.";
 "Repository" = "Repository";
+"No repository: type it here if you keep dotfiles." = "No repository: type it here if you keep dotfiles.";
 "Cloned to ~/.dotfiles." = "Cloned to ~/.dotfiles.";
 "~/.dotfiles is there but isn't a git clone: move it away first." = "~/.dotfiles is there but isn't a git clone: move it away first.";
 "Not cloned. It is cloned to ~/.dotfiles in the terminal, and its install script runs." = "Not cloned. It is cloned to ~/.dotfiles in the terminal, and its install script runs.";
-"No repository: type it here if you keep dotfiles." = "No repository: type it here if you keep dotfiles.";
-
-/* MiniTerminal.swift */
-"✗ Groundwork couldn't open a terminal." = "✗ Groundwork couldn't open a terminal.";
-"Steps as administrator" = "Steps as administrator";
-"They run with sudo in Groundwork's own terminal: confirm with Touch ID, or type your Mac's password when it asks. The password goes to sudo only and is never kept." = "They run with sudo in Groundwork's own terminal: confirm with Touch ID, or type your Mac's password when it asks. The password goes to sudo only and is never kept.";
-"Type here, Return sends it" = "Type here, Return sends it";
-"Password" = "Password";
-"Done." = "Done.";
-"Ended with an error (%lld)." = "Ended with an error (%lld).";
-"Stop" = "Stop";
-"Close" = "Close";
-
-/* SettingsView.swift */
-"Appearance" = "Appearance";
-"Steps that ask questions open in your terminal. Git, $EDITOR and Finder open your editor." = "Steps that ask questions open in your terminal. Git, $EDITOR and Finder open your editor.";
-"Homebrew formulae" = "Homebrew formulae";
-"One a line. A tool installed another way (mise, cargo, uv) counts as installed." = "One a line. A tool installed another way (mise, cargo, uv) counts as installed.";
-"Homebrew casks (apps)" = "Homebrew casks (apps)";
-"More folders to keep out of Spotlight" = "More folders to keep out of Spotlight";
-"One a line, like ~/Recordings. Groundwork already knows code folders, caches, agents, editors and browsers." = "One a line, like ~/Recordings. Groundwork already knows code folders, caches, agents, editors and browsers.";
 
 /* SpeedChecks.swift */
 "Keep code and caches out of Spotlight" = "Keep code and caches out of Spotlight";
 "Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead." = "Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead.";
 "Spotlight doesn't index this Mac at all." = "Spotlight doesn't index this Mac at all.";
-"Not on Spotlight's Privacy list: %@." = "Not on Spotlight's Privacy list: %@.";
-"Spotlight indexes %@. To put them on its Privacy list, Groundwork needs Full Disk Access: drag it into the list, switch it on and let macOS reopen it." = "Spotlight indexes %@. To put them on its Privacy list, Groundwork needs Full Disk Access: drag it into the list, switch it on and let macOS reopen it.";
-"Spotlight keeps out of %lld folders." = "Spotlight keeps out of %lld folders.";
 "None of the folders it knows are on this Mac." = "None of the folders it knows are on this Mac.";
+"Spotlight keeps out of %@ folders." = "Spotlight keeps out of %@ folders.";
+"Spotlight indexes %@. To put them on its Privacy list, Groundwork needs Full Disk Access: drag it into the list, switch it on and let macOS reopen it." = "Spotlight indexes %@. To put them on its Privacy list, Groundwork needs Full Disk Access: drag it into the list, switch it on and let macOS reopen it.";
+"Not on Spotlight's Privacy list: %@." = "Not on Spotlight's Privacy list: %@.";
 "Keep caches out of Time Machine" = "Keep caches out of Time Machine";
 "Package caches, toolchains, simulators and build output come back with one command; backing them up costs hours and disk. Code stays in backups." = "Package caches, toolchains, simulators and build output come back with one command; backing them up costs hours and disk. Code stays in backups.";
 "Time Machine isn't set up on this Mac." = "Time Machine isn't set up on this Mac.";
-"Backed up though they come back by themselves: %@." = "Backed up though they come back by themselves: %@.";
-"%lld caches are left out of backups." = "%lld caches are left out of backups.";
-"Time Machine didn't answer: %@." = "Time Machine didn't answer: %@.";
 "No caches it knows are on this Mac." = "No caches it knows are on this Mac.";
+"Time Machine didn't answer: %@." = "Time Machine didn't answer: %@.";
+"%@ caches are left out of backups." = "%@ caches are left out of backups.";
+"Backed up though they come back by themselves: %@." = "Backed up though they come back by themselves: %@.";
 "Your terminal as a developer tool" = "Your terminal as a developer tool";
 "macOS scans every program a build makes before it first runs. Apps on the Developer Tools list (your terminal and editor) skip that wait." = "macOS scans every program a build makes before it first runs. Apps on the Developer Tools list (your terminal and editor) skip that wait.";
 "Marked done." = "Marked done.";
@@ -264,12 +251,12 @@
 "Not installed. Its installer runs in the terminal: it asks for your password." = "Not installed. Its installer runs in the terminal: it asks for your password.";
 "Your Homebrew packages" = "Your Homebrew packages";
 "The command-line tools and apps you use every day, as listed in Settings." = "The command-line tools and apps you use every day, as listed in Settings.";
-"Not installed: %@. They install in the terminal: some ask for your password." = "Not installed: %@. They install in the terminal: some ask for your password.";
-"All %lld installed." = "All %lld installed.";
-"Install Homebrew first." = "Install Homebrew first.";
 "No packages listed in Settings." = "No packages listed in Settings.";
+"Install Homebrew first." = "Install Homebrew first.";
+"All %@ installed." = "All %@ installed.";
+"Not installed: %@. They install in the terminal: some ask for your password." = "Not installed: %@. They install in the terminal: some ask for your password.";
 "Touch ID for sudo" = "Touch ID for sudo";
 "sudo asks for your finger instead of the password, in Groundwork and in every terminal. The password still works when Touch ID can't be used." = "sudo asks for your finger instead of the password, in Groundwork and in every terminal. The password still works when Touch ID can't be used.";
 "sudo asks for Touch ID first." = "sudo asks for Touch ID first.";
-"sudo asks for the password; a line in /etc/pam.d/sudo_local makes it ask for Touch ID." = "sudo asks for the password; a line in /etc/pam.d/sudo_local makes it ask for Touch ID.";
 "This Mac has no Touch ID." = "This Mac has no Touch ID.";
+"sudo asks for the password; a line in /etc/pam.d/sudo_local makes it ask for Touch ID." = "sudo asks for the password; a line in /etc/pam.d/sudo_local makes it ask for Touch ID.";

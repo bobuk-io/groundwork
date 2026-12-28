@@ -5,8 +5,6 @@ import BobukUI
 import GroundworkCore
 import SwiftUI
 
-private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
-
 @MainActor extension ThemeStore {
     static let groundwork = ThemeStore(keys: StorageKeys(appearance: "appTheme", palette: "appThemePalette"),
                                        defaultAppearance: .system, defaultPreset: .amber)
@@ -28,7 +26,7 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApplication.shared.setActivationPolicy(.regular)
-        NSApplication.shared.mainMenu = makeMenu()
+        makeMenu().install()
         let theme = ThemeStore.groundwork
         checklist = HostedWindowController(frameName: "Checklist", releasesContentOnClose: false, window: {
             let window = ChromeWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 720), theme: theme, showsTitle: true)
@@ -39,7 +37,7 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
         settings = HostedWindowController(frameName: "Settings", window: {
             let size = ChromeMetrics.windowSize(forBody: NSSize(width: 480, height: 680))
             let window = ChromeWindow(contentRect: NSRect(origin: .zero, size: size), theme: theme, resizable: false, showsTitle: true)
-            window.title = t("Settings")
+            window.title = L("Settings")
             return window
         }, rootView: { [model] in SettingsView(model: model, theme: theme) })
         checklist.show()
@@ -99,32 +97,10 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
     @objc private func showSettings() { settings.show() }
     @objc private func showChecklist() { checklist.show() }
 
-    private func makeMenu() -> NSMenu {
-        let main = NSMenu()
-        let app = NSMenu(title: "Groundwork")
-        app.addItem(withTitle: t("About Groundwork"), action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
-        app.addItem(.separator())
-        app.addItem(withTitle: t("Settings…"), action: #selector(showSettings), keyEquivalent: ",").target = self
-        app.addItem(.separator())
-        app.addItem(withTitle: t("Hide Groundwork"), action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        app.addItem(withTitle: t("Quit Groundwork"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = app
-
-        let edit = NSMenu(title: t("Edit"))
-        edit.addItem(withTitle: t("Undo"), action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: t("Redo"), action: Selector(("redo:")), keyEquivalent: "Z")
-        edit.addItem(.separator())
-        edit.addItem(withTitle: t("Cut"), action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: t("Copy"), action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: t("Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: t("Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-        main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
-
-        let window = NSMenu(title: t("Window"))
-        window.addItem(withTitle: t("Checklist"), action: #selector(showChecklist), keyEquivalent: "1").target = self
-        window.addItem(withTitle: t("Minimize"), action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        main.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = window
-        NSApplication.shared.windowsMenu = window
-        return main
+    private func makeMenu() -> MainMenu {
+        let menu = MainMenu(app: "Groundwork", target: self, settings: #selector(showSettings))
+        menu.edit()
+        menu.window { $0.item(L("Checklist"), #selector(showChecklist), "1") }
+        return menu
     }
 }

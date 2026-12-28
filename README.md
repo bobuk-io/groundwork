@@ -88,8 +88,8 @@ Scripts/package_app.sh            # build/Groundwork.app
 ```
 
 `--demo` opens the window on a made-up Mac, for screenshots (`--demo --show plan`, `terminal`,
-`settings` or `guide` opens that part too, and `--snapshot <folder>` saves every window as PNG and quits); `GROUNDWORK_LANGUAGE=ru` (or `uk`,
-`en`) picks one language. `Scripts/localize.py` writes the English strings from the code and
+`settings` or `guide` opens that part too, and `--snapshot <folder>` saves every window as PNG and quits); `BOBUKKIT_LANGUAGE=ru` (or `uk`,
+`en`) picks one language. `Scripts/release/localize.py` writes the English strings from the code and
 checks the Russian and Ukrainian ones.
 
 ### BobukKit

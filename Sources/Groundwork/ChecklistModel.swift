@@ -57,7 +57,7 @@ import Observation
             return Run(status: -1, err: error.localizedDescription)
         }
         defer { try? FileManager.default.removeItem(at: file) }
-        let prompt = L10n.string("Password for %u:") + " "
+        let prompt = L("Password for %u:") + " "
         let session = MiniTerminal(command: "sudo sh " + Shell.quote(file.path))
         adminTerminal = session
         return await session.run("/usr/bin/sudo", ["-p", prompt, "/bin/sh", file.path], directory: NSHomeDirectory())

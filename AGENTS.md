@@ -23,10 +23,10 @@
 - Never run `Groundwork` without `--check` or `--demo` on the developer's Mac to test it: a
   press of Fix changes the real Mac. `--check` is read-only. Previews: `BOBUKKIT_PREVIEW_DIR=<dir>
   swift test --filter preview` draws the window on the demo Mac (`DemoSystem`).
-- Every word a person reads goes through `L10n.string("…")` (English is the key) and has a
+- Every word a person reads goes through `L("…")` with one plain literal (English is the key) and has a
   Russian and a Ukrainian line in `Sources/GroundworkCore/Resources/{ru,uk}.lproj`.
-  `Scripts/localize.py` writes `en.lproj` from what the compiler finds and fails on a missing,
-  left-over or mismatched translation. `GROUNDWORK_LANGUAGE=ru` draws previews in one language.
+  `Scripts/release/localize.py` writes `en.lproj` from the code and fails on a missing,
+  left-over or mismatched translation. `BOBUKKIT_LANGUAGE=ru` draws previews in one language.
 - The terminal and editor the person chose (`Config.values["terminal"]`, `["editor"]`) are in
   `Apps.swift`; `.terminal` steps open in the chosen terminal (`TerminalApp`), agterm through
   `agtermctl` once the app is up.

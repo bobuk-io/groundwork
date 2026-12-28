@@ -63,12 +63,12 @@ public enum Inspection {
                 case .blocked: mark = "…"
                 case .off: mark = "–"
                 }
-                lines.append("  \(mark) \(result.check.title): \(result.skipped ? L10n.string("skipped") : result.finding.state.text)")
+                lines.append("  \(mark) \(result.check.title): \(result.skipped ? L("skipped") : result.finding.state.text)")
             }
         }
         let needed = results.filter(\.fixable).count
         lines.append("")
-        lines.append(needed == 0 ? L10n.string("Nothing to fix.") : L10n.string("\(needed) to fix: open Groundwork and press Fix."))
+        lines.append(needed == 0 ? L("Nothing to fix.") : L("\(needed) to fix: open Groundwork and press Fix."))
         return lines.joined(separator: "\n")
     }
 }

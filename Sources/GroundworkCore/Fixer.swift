@@ -32,12 +32,12 @@ public struct Batch: Equatable, Sendable {
     public var terminalScript: String? {
         guard !terminal.isEmpty else { return nil }
         let parts = terminal.map { "(\n\($0)\n) || failed=1" }
-        return (["#!/bin/zsh -l", "failed=0", "clear", "echo " + Shell.quote(L10n.string("Groundwork: the steps that need you.")), "echo"] + parts + [
+        return (["#!/bin/zsh -l", "failed=0", "clear", "echo " + Shell.quote(L("Groundwork: the steps that need you.")), "echo"] + parts + [
             "echo",
-            "if [ $failed = 0 ]; then echo " + Shell.quote(L10n.string("Done. Back in Groundwork, press Check again.")) + "; else echo "
-                + Shell.quote(L10n.string("Something failed: see above. Back in Groundwork, press Check again.")) + "; fi",
+            "if [ $failed = 0 ]; then echo " + Shell.quote(L("Done. Back in Groundwork, press Check again.")) + "; else echo "
+                + Shell.quote(L("Something failed: see above. Back in Groundwork, press Check again.")) + "; fi",
             // Ghostty, kitty and the like close the window when the script ends.
-            "read -k 1 -s " + Shell.quote("?" + L10n.string("Press any key to close this window.")),
+            "read -k 1 -s " + Shell.quote("?" + L("Press any key to close this window.")),
         ]).joined(separator: "\n")
     }
 }
@@ -47,7 +47,7 @@ public struct FixReport: Equatable, Sendable {
     public var lines: [String] = []
     public var failed = false
 
-    mutating func say(_ line: String, failed: Bool = false) {
+    mutating func note(_ line: String, failed: Bool = false) {
         lines.append(line)
         if failed { self.failed = true }
     }
@@ -62,23 +62,23 @@ public enum Fixer {
                 let result = await system.run(executable, arguments, timeout: 120)
                 let command = Shell.command((executable as NSString).lastPathComponent, arguments)
                 if result.ok {
-                    report.say("✓ \(command)")
+                    report.note("✓ \(command)")
                 } else {
-                    report.say("✗ \(command): \(firstLine(result.err) ?? "exit \(result.status)")", failed: true)
+                    report.note("✗ \(command): \(firstLine(result.err) ?? "exit \(result.status)")", failed: true)
                 }
             case .append(let text, let path):
                 do {
                     try system.append(text, to: path)
-                    report.say(L10n.string("✓ added to \(system.tilde(path))"))
+                    report.note(L("✓ added to \(system.tilde(path))"))
                 } catch {
-                    report.say("✗ \(system.tilde(path)): \(error.localizedDescription)", failed: true)
+                    report.note("✗ \(system.tilde(path)): \(error.localizedDescription)", failed: true)
                 }
             case .handler(let bundleID, let name, let types):
                 let refused = types.filter { !system.setDefaultApp(bundleID, for: $0) }
                 if refused.isEmpty {
-                    report.say(L10n.string("✓ code files open in \(name)"))
+                    report.note(L("✓ code files open in \(name)"))
                 } else {
-                    report.say(L10n.string("✗ \(name) for \(refused.joined(separator: ", "))"), failed: true)
+                    report.note(L("✗ \(name) for \(refused.joined(separator: ", "))"), failed: true)
                 }
             default:
                 break
@@ -87,21 +87,21 @@ public enum Fixer {
         if let script = batch.rootScript {
             let result = await system.runAsAdmin(script)
             if result.ok {
-                report.say(L10n.string("✓ the steps with administrator rights"))
+                report.note(L("✓ the steps with administrator rights"))
             } else if result.err.contains("-128") {
-                report.say(L10n.string("✗ the steps with administrator rights: cancelled"), failed: true)
+                report.note(L("✗ the steps with administrator rights: cancelled"), failed: true)
             } else {
-                report.say(L10n.string("✗ the steps with administrator rights: \(firstLine(result.err) ?? "exit \(result.status)")"), failed: true)
+                report.note(L("✗ the steps with administrator rights: \(firstLine(result.err) ?? "exit \(result.status)")"), failed: true)
             }
         }
         if let script = batch.terminalScript {
             let result = await system.runInTerminal(script, app: terminal)
-            report.say(result.ok ? L10n.string("→ \(terminal.name) has the steps that need you") : L10n.string("✗ \(terminal.name) didn't open: \(firstLine(result.err) ?? "")"),
+            report.note(result.ok ? L("→ \(terminal.name) has the steps that need you") : L("✗ \(terminal.name) didn't open: \(firstLine(result.err) ?? "")"),
                        failed: !result.ok)
         }
         for name in batch.restarts {
             _ = await system.run("/usr/bin/killall", [name])
-            report.say("↻ \(name)")
+            report.note("↻ \(name)")
         }
         for url in batch.opens {
             _ = await system.open(url)

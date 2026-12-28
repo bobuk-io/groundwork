@@ -5,8 +5,6 @@ import GroundworkCore
 import Observation
 import SwiftUI
 
-private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
-
 /// Groundwork's own terminal for the steps that need the administrator: `sudo` asks for the
 /// password here, the person sees every line, and the program is Groundwork's child, so it has
 /// Groundwork's Full Disk Access.
@@ -41,7 +39,7 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
             if let started {
                 terminal = started
             } else {
-                received(Data(t("✗ Groundwork couldn't open a terminal.").utf8))
+                received(Data(L("✗ Groundwork couldn't open a terminal.").utf8))
                 exited(-1)
             }
         }
@@ -85,7 +83,7 @@ private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
         let added = ["Library/Caches", "Library/Developer/Xcode/DerivedData", "Library/Application Support/Code"]
             .map { "+ " + home + "/" + $0 }.joined(separator: "\n")
         let session = MiniTerminal(command: "sudo sh " + script)
-        session.preview(L10n.string("Password for %u:").replacingOccurrences(of: "%u", with: "demo") + "\n" + added
+        session.preview(L("Password for %u:").replacingOccurrences(of: "%u", with: "demo") + "\n" + added
                         + "\n+ Touch ID for sudo: /etc/pam.d/sudo_local\n", echoes: true, status: 0)
         return session
     }
@@ -112,10 +110,10 @@ struct MiniTerminalSheet: View {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "lock").foregroundStyle(tokens.mutedColor)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(t("Steps as administrator"))
+                    Text(L("Steps as administrator"))
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(tokens.inkColor)
-                    Text(t("They run with sudo in Groundwork's own terminal: confirm with Touch ID, or type your Mac's password when it asks. The password goes to sudo only and is never kept."))
+                    Text(L("They run with sudo in Groundwork's own terminal: confirm with Touch ID, or type your Mac's password when it asks. The password goes to sudo only and is never kept."))
                         .font(.system(size: 12))
                         .foregroundStyle(tokens.mutedColor)
                         .fixedSize(horizontal: false, vertical: true)
@@ -143,9 +141,9 @@ struct MiniTerminalSheet: View {
                         .frame(width: 16)
                     Group {
                         if session.echoes {
-                            TextField(t("Type here, Return sends it"), text: $line)
+                            TextField(L("Type here, Return sends it"), text: $line)
                         } else {
-                            SecureField(t("Password"), text: $line)
+                            SecureField(L("Password"), text: $line)
                         }
                     }
                     .textFieldStyle(.roundedBorder)
@@ -160,7 +158,7 @@ struct MiniTerminalSheet: View {
             }
             HStack {
                 if let status = session.status {
-                    Label(status == 0 ? t("Done.") : t("Ended with an error (\(Int(status)))."),
+                    Label(status == 0 ? L("Done.") : L("Ended with an error (\(Int(status)))."),
                           systemImage: status == 0 ? "checkmark" : "xmark")
                         .font(.system(size: 12))
                         .foregroundStyle(status == 0 ? tokens.successColor : tokens.dangerColor)
@@ -169,11 +167,11 @@ struct MiniTerminalSheet: View {
                 }
                 Spacer()
                 if session.running {
-                    Button(t("Stop")) { session.interrupt() }
+                    Button(L("Stop")) { session.interrupt() }
                         .buttonStyle(QuietButtonStyle(palette: palette))
                         .keyboardShortcut(.cancelAction)
                 } else {
-                    Button(t("Close"), action: close)
+                    Button(L("Close"), action: close)
                         .buttonStyle(QuietButtonStyle(palette: palette, prominent: true))
                         .keyboardShortcut(.defaultAction)
                 }

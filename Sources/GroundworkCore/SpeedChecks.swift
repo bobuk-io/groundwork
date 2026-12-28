@@ -16,8 +16,8 @@ public enum Settings {
 public struct SpotlightCheck: Check {
     public let id = "speed.spotlight"
     public let group = CheckGroup.speed
-    public let title = L10n.string("Keep code and caches out of Spotlight")
-    public let why = L10n.string("Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead.")
+    public let title = L("Keep code and caches out of Spotlight")
+    public let why = L("Spotlight reindexes every file a build, a package manager or an agent writes. Search for code in your editor instead.")
 
     /// Spotlight's settings of the data volume: its Privacy list is `Exclusions`.
     public static let volumeConfiguration = "/System/Volumes/Data/.Spotlight-V100/VolumeConfiguration.plist"
@@ -30,22 +30,22 @@ public struct SpotlightCheck: Check {
         let system = context.system
         let status = await system.run("/usr/bin/mdutil", ["-s", "/System/Volumes/Data"])
         if status.out.localizedCaseInsensitiveContains("indexing disabled") {
-            return Finding(.ok(L10n.string("Spotlight doesn't index this Mac at all.")))
+            return Finding(.ok(L("Spotlight doesn't index this Mac at all.")))
         }
         let wanted = Folders.present(context, kinds: [.code, .cache, .data])
-        guard !wanted.isEmpty else { return Finding(.ok(L10n.string("None of the folders it knows are on this Mac."))) }
+        guard !wanted.isEmpty else { return Finding(.ok(L("None of the folders it knows are on this Mac."))) }
         var indexed: [String] = []
         for path in wanted {
             let found = await system.run("/usr/bin/mdfind", ["-onlyin", path, "-count", Self.everything])
             if found.ok, let count = Int(found.text), count > 0 { indexed.append(path) }
         }
-        guard !indexed.isEmpty else { return Finding(.ok(L10n.string("Spotlight keeps out of \(wanted.count) folders."))) }
+        guard !indexed.isEmpty else { return Finding(.ok(L("Spotlight keeps out of \(wanted.count) folders."))) }
         let folders = indexed.map(system.tilde).joined(separator: ", ")
         guard case .success = system.read(LiveSystem.privacyDatabase) else {
-            return Finding(.blocked(L10n.string("Spotlight indexes \(folders). To put them on its Privacy list, Groundwork needs Full Disk Access: drag it into the list, switch it on and let macOS reopen it.")),
+            return Finding(.blocked(L("Spotlight indexes \(folders). To put them on its Privacy list, Groundwork needs Full Disk Access: drag it into the list, switch it on and let macOS reopen it.")),
                            steps: [.open(Settings.fullDiskAccess)], items: context.facts.groundwork.map { [$0] } ?? [])
         }
-        return Finding(.needed(L10n.string("Not on Spotlight's Privacy list: \(folders).")), steps: [.root(Self.script(adding: indexed))])
+        return Finding(.needed(L("Not on Spotlight's Privacy list: \(folders).")), steps: [.root(Self.script(adding: indexed))])
     }
 
     /// Keeps a copy of the settings, adds the folders, restarts Spotlight so it reads them, and
@@ -76,8 +76,8 @@ public struct SpotlightCheck: Check {
 public struct TimeMachineCheck: Check {
     public let id = "speed.timemachine"
     public let group = CheckGroup.speed
-    public let title = L10n.string("Keep caches out of Time Machine")
-    public let why = L10n.string("Package caches, toolchains, simulators and build output come back with one command; backing them up costs hours and disk. Code stays in backups.")
+    public let title = L("Keep caches out of Time Machine")
+    public let why = L("Package caches, toolchains, simulators and build output come back with one command; backing them up costs hours and disk. Code stays in backups.")
 
     public init() {}
 
@@ -85,17 +85,17 @@ public struct TimeMachineCheck: Check {
         let system = context.system
         let destinations = await system.run("/usr/bin/tmutil", ["destinationinfo"])
         if (destinations.out + destinations.err).localizedCaseInsensitiveContains("no destinations") {
-            return Finding(.off(L10n.string("Time Machine isn't set up on this Mac.")))
+            return Finding(.off(L("Time Machine isn't set up on this Mac.")))
         }
         let caches = Folders.present(context, kinds: [.cache])
-        guard !caches.isEmpty else { return Finding(.ok(L10n.string("No caches it knows are on this Mac."))) }
+        guard !caches.isEmpty else { return Finding(.ok(L("No caches it knows are on this Mac."))) }
         let result = await system.run("/usr/bin/tmutil", ["isexcluded"] + caches)
         guard result.ok || !result.out.isEmpty else {
-            return Finding(.blocked(L10n.string("Time Machine didn't answer: \(Fixer.firstLine(result.err) ?? "tmutil failed").")))
+            return Finding(.blocked(L("Time Machine didn't answer: \(Fixer.firstLine(result.err) ?? "tmutil failed").")))
         }
         let included = Self.included(result.out, among: caches)
-        guard !included.isEmpty else { return Finding(.ok(L10n.string("\(caches.count) caches are left out of backups."))) }
-        return Finding(.needed(L10n.string("Backed up though they come back by themselves: \(included.map(system.tilde).joined(separator: ", ")).")),
+        guard !included.isEmpty else { return Finding(.ok(L("\(caches.count) caches are left out of backups."))) }
+        return Finding(.needed(L("Backed up though they come back by themselves: \(included.map(system.tilde).joined(separator: ", ")).")),
                        steps: [.run("/usr/bin/tmutil", ["addexclusion"] + included)])
     }
 
@@ -113,14 +113,14 @@ public struct TimeMachineCheck: Check {
 public struct DeveloperToolsCheck: Check {
     public let id = "speed.devtools"
     public let group = CheckGroup.speed
-    public let title = L10n.string("Your terminal as a developer tool")
-    public let why = L10n.string("macOS scans every program a build makes before it first runs. Apps on the Developer Tools list (your terminal and editor) skip that wait.")
+    public let title = L("Your terminal as a developer tool")
+    public let why = L("macOS scans every program a build makes before it first runs. Apps on the Developer Tools list (your terminal and editor) skip that wait.")
 
     public init() {}
 
     public func inspect(_ context: Context) async -> Finding {
-        if context.config.acknowledged.contains(id) { return Finding(.ok(L10n.string("Marked done."))) }
-        return Finding(.manual(L10n.string("Turn on your terminal and your editor in Privacy & Security → Developer Tools, then mark it done.")),
+        if context.config.acknowledged.contains(id) { return Finding(.ok(L("Marked done."))) }
+        return Finding(.manual(L("Turn on your terminal and your editor in Privacy & Security → Developer Tools, then mark it done.")),
                        steps: [.run("/usr/sbin/spctl", ["developer-mode", "enable-terminal"]), .open(Settings.developerTools)],
                        items: Self.apps(context))
     }

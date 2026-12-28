@@ -5,8 +5,6 @@ import GroundworkCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
-
 /// Beside System Settings, after Open: a small panel that shows, again and again, an icon dragged
 /// into the list (and switched on, where the list has switches), with the real icons under it to
 /// drag from. It closes when the person comes back to Groundwork (which then checks again) or
@@ -102,16 +100,16 @@ struct Guide: Equatable {
         let url = steps.lazy.compactMap { step -> String? in if case .open(let url) = step { url } else { nil } }.first
         switch url {
         case Settings.developerTools:
-            title = t("Developer Tools")
-            hint = count == 1 ? t("Drag the icon into the list, then switch it on.") : t("Drag the icons into the list, then switch them on.")
+            title = L("Developer Tools")
+            hint = count == 1 ? L("Drag the icon into the list, then switch it on.") : L("Drag the icons into the list, then switch them on.")
             switches = true
         case Settings.fullDiskAccess:
-            title = t("Full Disk Access")
-            hint = t("Drag the icon into the list, switch it on, and let macOS quit and reopen Groundwork.")
+            title = L("Full Disk Access")
+            hint = L("Drag the icon into the list, switch it on, and let macOS quit and reopen Groundwork.")
             switches = true
         default:
-            title = t("The list")
-            hint = count == 1 ? t("Drag it into the list in System Settings.") : t("Drag them into the list in System Settings.")
+            title = L("The list")
+            hint = count == 1 ? L("Drag it into the list in System Settings.") : L("Drag them into the list in System Settings.")
             switches = false
         }
     }
@@ -139,7 +137,7 @@ struct DragGuideView: View {
             FlowLayout(spacing: 8) {
                 ForEach(items, id: \.self) { AppTile(path: $0, tokens: tokens) }
             }
-            Text(t("Back in Groundwork, it checks again. Esc closes this."))
+            Text(L("Back in Groundwork, it checks again. Esc closes this."))
                 .font(.system(size: 11))
                 .foregroundStyle(tokens.mutedColor)
                 .fixedSize(horizontal: false, vertical: true)
@@ -186,7 +184,7 @@ struct AppTile: View {
         .contentShape(Rectangle())
         .onDrag { NSItemProvider(object: URL(fileURLWithPath: path) as NSURL) }
         .onHover { inside in if inside { NSCursor.openHand.push() } else { NSCursor.pop() } }
-        .help(t("Drag \(name) into the list in System Settings.") + "\n" + path)
+        .help(L("Drag \(name) into the list in System Settings.") + "\n" + path)
         .accessibilityLabel(name)
     }
 }
@@ -222,7 +220,7 @@ struct DragDemo: View {
         }
         .frame(width: Self.size.width, height: Self.size.height)
         .accessibilityElement()
-        .accessibilityLabel(t("The icon is dragged into the list and switched on."))
+        .accessibilityLabel(L("The icon is dragged into the list and switched on."))
     }
 
     /// One moment of the loop, `phase` from 0 to 1.

@@ -2,8 +2,6 @@ import BobukUI
 import GroundworkCore
 import SwiftUI
 
-private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
-
 /// The lists the checks work from, and the appearance.
 struct SettingsView: View {
     @Bindable var model: ChecklistModel
@@ -23,33 +21,33 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent(t("Terminal")) { ChoicePicker(field: TerminalCheck().fields[0], model: model, checkID: TerminalCheck().id) }
-                LabeledContent(t("Editor")) { ChoicePicker(field: EditorCheck().fields[0], model: model, checkID: EditorCheck().id) }
+                LabeledContent(L("Terminal")) { ChoicePicker(field: TerminalCheck().fields[0], model: model, checkID: TerminalCheck().id) }
+                LabeledContent(L("Editor")) { ChoicePicker(field: EditorCheck().fields[0], model: model, checkID: EditorCheck().id) }
             } header: {
-                Text(t("Terminal and editor"))
+                Text(L("Terminal and editor"))
             } footer: {
-                Text(t("Steps that ask questions open in your terminal. Git, $EDITOR and Finder open your editor."))
+                Text(L("Steps that ask questions open in your terminal. Git, $EDITOR and Finder open your editor."))
             }
             Section {
                 editor($formulae, height: 110)
             } header: {
-                Text(t("Homebrew formulae"))
+                Text(L("Homebrew formulae"))
             } footer: {
-                Text(t("One a line. A tool installed another way (mise, cargo, uv) counts as installed."))
+                Text(L("One a line. A tool installed another way (mise, cargo, uv) counts as installed."))
             }
             Section {
                 editor($casks, height: 70)
             } header: {
-                Text(t("Homebrew casks (apps)"))
+                Text(L("Homebrew casks (apps)"))
             }
             Section {
                 editor($folders, height: 70)
             } header: {
-                Text(t("More folders to keep out of Spotlight"))
+                Text(L("More folders to keep out of Spotlight"))
             } footer: {
-                Text(t("One a line, like ~/Recordings. Groundwork already knows code folders, caches, agents, editors and browsers."))
+                Text(L("One a line, like ~/Recordings. Groundwork already knows code folders, caches, agents, editors and browsers."))
             }
-            Section(t("Appearance")) {
+            Section(L("Appearance")) {
                 ThemeSettingsFormRows(theme: theme)
             }
         }

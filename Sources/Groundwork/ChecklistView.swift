@@ -3,8 +3,6 @@ import BobukUI
 import GroundworkCore
 import SwiftUI
 
-private func t(_ key: String.LocalizationValue) -> String { L10n.string(key) }
-
 /// The one window: a readiness strip on top, then the punch list by course. Nothing changes on
 /// the Mac until the person has seen the plan and pressed Run.
 struct ChecklistView: View {
@@ -32,7 +30,7 @@ struct ChecklistView: View {
             VStack(spacing: 0) {
                 header(scroller)
                 if let problem = model.configProblem {
-                    Text(t("Settings can't be read, so nothing is saved: \(problem)"))
+                    Text(L("Settings can't be read, so nothing is saved: \(problem)"))
                         .font(.system(size: 12))
                         .foregroundStyle(tokens.dangerColor)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -77,27 +75,27 @@ struct ChecklistView: View {
                 summary.frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack(spacing: 10) {
-                Picker(t("Show"), selection: $showAll) {
-                    Text(t("To do · \(model.toDo.count)")).tag(false)
-                    Text(t("All · \(model.results.count)")).tag(true)
+                Picker(L("Show"), selection: $showAll) {
+                    Text(L("To do · \(model.toDo.count)")).tag(false)
+                    Text(L("All · \(model.results.count)")).tag(true)
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
                 .fixedSize()
                 Spacer(minLength: 10)
                 if model.busy { ProgressView().controlSize(.small) }
-                Button(t("Check again")) { Task { await model.refresh() } }
+                Button(L("Check again")) { Task { await model.refresh() } }
                     .buttonStyle(QuietButtonStyle(palette: palette))
                     .disabled(model.busy)
                     .keyboardShortcut("r", modifiers: .command)
-                    .help(t("Look at the whole Mac again · ⌘R"))
-                Button(model.needed.isEmpty ? t("Fix…") : t("Fix \(model.needed.count)…")) {
+                    .help(L("Look at the whole Mac again · ⌘R"))
+                Button(model.needed.isEmpty ? L("Fix…") : L("Fix \(model.needed.count)…")) {
                     plan = Plan(ids: model.needed.map(\.check.id))
                 }
                 .buttonStyle(QuietButtonStyle(palette: palette, prominent: true))
                 .disabled(model.busy || model.needed.isEmpty)
                 .keyboardShortcut(.return, modifiers: .command)
-                .help(t("Shows every change first: nothing runs until you press Run · ⌘↩"))
+                .help(L("Shows every change first: nothing runs until you press Run · ⌘↩"))
             }
         }
         .padding(.horizontal, 20)
@@ -114,16 +112,16 @@ struct ChecklistView: View {
     }
 
     private var headline: String {
-        if model.results.isEmpty { return t("Looking at this Mac…") }
+        if model.results.isEmpty { return L("Looking at this Mac…") }
         let left = model.toDoCount
-        return left == 0 ? t("Ready for code") : t("\(left) to go")
+        return left == 0 ? L("Ready for code") : L("\(left) to go")
     }
 
     private var subline: String {
-        if model.results.isEmpty { return t("Nothing changes until you press Run.") }
+        if model.results.isEmpty { return L("Nothing changes until you press Run.") }
         let skipped = model.results.filter(\.skipped).filter { !ChecklistModel.isReady($0) }.count
-        let ready = t("\(model.readyCount) of \(model.results.count) ready")
-        return skipped == 0 ? ready : ready + " · " + t("\(skipped) skipped")
+        let ready = L("\(model.readyCount) of \(model.results.count) ready")
+        return skipped == 0 ? ready : ready + " · " + L("\(skipped) skipped")
     }
 
     // MARK: List
@@ -132,16 +130,16 @@ struct ChecklistView: View {
         if model.results.isEmpty {
             VStack(spacing: 10) {
                 ProgressView()
-                Text(t("Looking at this Mac…")).font(.system(size: 13)).foregroundStyle(tokens.mutedColor)
+                Text(L("Looking at this Mac…")).font(.system(size: 13)).foregroundStyle(tokens.mutedColor)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if !showAll && model.toDo.isEmpty {
             VStack(spacing: 8) {
-                Text(t("Nothing left to do")).font(.system(size: 15, weight: .semibold))
-                Text(t("Every check passes, or is off by your choice."))
+                Text(L("Nothing left to do")).font(.system(size: 15, weight: .semibold))
+                Text(L("Every check passes, or is off by your choice."))
                     .font(.system(size: 12))
                     .foregroundStyle(tokens.mutedColor)
-                Button(t("Show all checks")) { showAll = true }
+                Button(L("Show all checks")) { showAll = true }
                     .buttonStyle(QuietButtonStyle(palette: palette))
                     .padding(.top, 4)
             }
@@ -220,14 +218,14 @@ struct BrickWall: View {
                             .buttonStyle(.plain)
                             .help(result.check.title)
                             .accessibilityLabel(result.check.title)
-                            .accessibilityValue(ChecklistModel.isReady(result) ? t("ready") : result.skipped ? t("skipped") : t("to do"))
+                            .accessibilityValue(ChecklistModel.isReady(result) ? L("ready") : result.skipped ? L("skipped") : L("to do"))
                     }
                 }
                 .padding(.leading, index.isMultiple(of: 2) ? 0 : 9)
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(t("Checks"))
+        .accessibilityLabel(L("Checks"))
     }
 }
 
@@ -248,7 +246,7 @@ struct GroupSection<Content: View>: View {
                     ForEach(all, id: \.check.id) { Brick(result: $0, tokens: tokens, width: 9, height: 5) }
                 }
                 .accessibilityHidden(true)
-                Text(t("\(all.filter(ChecklistModel.isReady).count) of \(all.count)"))
+                Text(L("\(all.filter(ChecklistModel.isReady).count) of \(all.count)"))
                     .font(.system(size: 11).monospacedDigit())
                     .foregroundStyle(tokens.mutedColor)
             }
@@ -288,19 +286,19 @@ enum Place: CaseIterable {
 
     func title(_ terminal: TerminalApp) -> String {
         switch self {
-        case .you: t("As you")
-        case .admin: t("As administrator")
-        case .terminal: t("In \(terminal.name)")
-        case .after: t("Then")
+        case .you: L("As you")
+        case .admin: L("As administrator")
+        case .terminal: L("In \(terminal.name)")
+        case .after: L("Then")
         }
     }
 
     func note(_ terminal: TerminalApp) -> String {
         switch self {
-        case .you: t("Groundwork runs these itself.")
-        case .admin: t("With sudo in Groundwork's own terminal: Touch ID or your password, once.")
-        case .terminal: t("A \(terminal.name) window opens: it may ask you questions.")
-        case .after: t("Finder and the like restart; pages open.")
+        case .you: L("Groundwork runs these itself.")
+        case .admin: L("With sudo in Groundwork's own terminal: Touch ID or your password, once.")
+        case .terminal: L("A \(terminal.name) window opens: it may ask you questions.")
+        case .after: L("Finder and the like restart; pages open.")
         }
     }
 
@@ -317,13 +315,13 @@ func describe(_ step: Step) -> String {
     switch step {
     case .run(let executable, let arguments): return Shell.command((executable as NSString).lastPathComponent, arguments)
     case .append(let text, let path):
-        return t("add to \(tilde(path)):") + "\n" + text.trimmingCharacters(in: .newlines)
+        return L("add to \(tilde(path)):") + "\n" + text.trimmingCharacters(in: .newlines)
     case .handler(_, let name, let types):
         let names = types.compactMap { type in CodeFilesCheck.types.first { $0.type == type }.map { "." + $0.ext } }
-        return t("open \(names.joined(separator: " ")) in \(name)")
+        return L("open \(names.joined(separator: " ")) in \(name)")
     case .root(let script), .terminal(let script): return script
-    case .open(let url): return t("open \(url)")
-    case .restart(let name): return t("restart \(name)")
+    case .open(let url): return L("open \(url)")
+    case .restart(let name): return L("restart \(name)")
     }
 }
 
@@ -348,7 +346,7 @@ struct CheckRow: View {
                 Text(result.check.title)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(result.skipped ? tokens.mutedColor : tokens.inkColor)
-                Text(result.skipped ? t("Skipped: Fix leaves it alone.") : state.text)
+                Text(result.skipped ? L("Skipped: Fix leaves it alone.") : state.text)
                     .font(.system(size: 12))
                     .foregroundStyle(tokens.mutedColor)
                     .fixedSize(horizontal: false, vertical: true)
@@ -365,9 +363,9 @@ struct CheckRow: View {
         .padding(.vertical, 10)
         .contentShape(Rectangle())
         .contextMenu {
-            if result.fixable { Button(t("Fix…"), action: onFix) }
-            if !ready { Button(result.skipped ? t("Include") : t("Skip")) { model.setSkipped(id, !result.skipped) } }
-            Button(expanded ? t("Hide details") : t("Show details")) { expanded.toggle() }
+            if result.fixable { Button(L("Fix…"), action: onFix) }
+            if !ready { Button(result.skipped ? L("Include") : L("Skip")) { model.setSkipped(id, !result.skipped) } }
+            Button(expanded ? L("Hide details") : L("Show details")) { expanded.toggle() }
         }
     }
 
@@ -390,13 +388,13 @@ struct CheckRow: View {
             Toggle(result.check.title, isOn: Binding(get: { !result.skipped }, set: { model.setSkipped(id, !$0) }))
                 .toggleStyle(.checkbox)
                 .labelsHidden()
-                .help(result.skipped ? t("Skipped: Fix leaves it alone.") : t("Included in Fix."))
+                .help(result.skipped ? L("Skipped: Fix leaves it alone.") : L("Included in Fix."))
         } else if case .ok = state {
             GlyphImage(.check, size: 13, weight: 2).foregroundStyle(tokens.successColor)
-                .accessibilityLabel(t("Ready"))
+                .accessibilityLabel(L("Ready"))
         } else {
             GlyphImage(.minus, size: 12).foregroundStyle(tokens.mutedColor)
-                .accessibilityLabel(t("Off"))
+                .accessibilityLabel(L("Off"))
         }
     }
 
@@ -440,9 +438,9 @@ struct CheckRow: View {
                 }
             }
             if !ready {
-                Button(result.skipped ? t("Include") : t("Skip")) { model.setSkipped(id, !result.skipped) }
+                Button(result.skipped ? L("Include") : L("Skip")) { model.setSkipped(id, !result.skipped) }
                     .buttonStyle(QuietButtonStyle(palette: palette, height: 24))
-                    .help(result.skipped ? t("Fix takes care of it again.") : t("Fix leaves it alone."))
+                    .help(result.skipped ? L("Fix takes care of it again.") : L("Fix leaves it alone."))
             }
         }
         .padding(.top, 6)
@@ -463,23 +461,23 @@ struct CheckRow: View {
                         }
                     }
                     .accessibilityHidden(true)
-                    Button(t("Fix…"), action: onFix)
+                    Button(L("Fix…"), action: onFix)
                         .buttonStyle(QuietButtonStyle(palette: palette, height: 24))
                         .disabled(model.busy)
                 } else {
                     switch state {
                     case .manual:
-                        Button(t("Open")) { openSettings() }
+                        Button(L("Open")) { openSettings() }
                             .buttonStyle(QuietButtonStyle(palette: palette, height: 24))
                         if result.finding.marks {
-                            Button(t("Mark done")) { model.setAcknowledged(id, true) }
+                            Button(L("Mark done")) { model.setAcknowledged(id, true) }
                                 .buttonStyle(QuietButtonStyle(palette: palette, prominent: true, height: 24))
                         }
                     case .blocked where !result.finding.steps.isEmpty:
-                        Button(t("Open Settings")) { openSettings() }
+                        Button(L("Open Settings")) { openSettings() }
                             .buttonStyle(QuietButtonStyle(palette: palette, height: 24))
                     case .ok where model.config.acknowledged.contains(id):
-                        Button(t("Not done")) { model.setAcknowledged(id, false) }
+                        Button(L("Not done")) { model.setAcknowledged(id, false) }
                             .buttonStyle(QuietButtonStyle(palette: palette, height: 24))
                     default:
                         EmptyView()
@@ -495,8 +493,8 @@ struct CheckRow: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(expanded ? t("Hide details") : t("Show details"))
-            .help(expanded ? t("Hide details") : t("Why it matters, and what Fix runs"))
+            .accessibilityLabel(expanded ? L("Hide details") : L("Show details"))
+            .help(expanded ? L("Hide details") : L("Why it matters, and what Fix runs"))
         }
     }
 }
@@ -512,7 +510,7 @@ struct AppTiles: View {
             FlowLayout(spacing: 8) {
                 ForEach(paths, id: \.self) { AppTile(path: $0, tokens: tokens) }
             }
-            Text(paths.count == 1 ? t("Drag it into the list in System Settings.") : t("Drag them into the list in System Settings."))
+            Text(paths.count == 1 ? L("Drag it into the list in System Settings.") : L("Drag them into the list in System Settings."))
                 .font(.system(size: 11))
                 .foregroundStyle(tokens.mutedColor)
                 .fixedSize(horizontal: false, vertical: true)
@@ -538,13 +536,13 @@ struct ChoicePicker: View {
         Picker(field.label, selection: Binding(get: { current.isEmpty && isTerminal ? TerminalApp.appleTerminal.id : current },
                                                set: { model.choose(field.key, $0, for: checkID) })) {
             if current.isEmpty && !isTerminal {
-                Text(t("Choose…")).tag("")
+                Text(L("Choose…")).tag("")
             }
             if !here.isEmpty {
-                Section(t("On this Mac")) { ForEach(here) { Text($0.name).tag($0.id) } }
+                Section(L("On this Mac")) { ForEach(here) { Text($0.name).tag($0.id) } }
             }
             if !elsewhere.isEmpty {
-                Section(t("Not installed: Fix installs it")) { ForEach(elsewhere) { Text($0.name).tag($0.id) } }
+                Section(L("Not installed: Fix installs it")) { ForEach(elsewhere) { Text($0.name).tag($0.id) } }
             }
         }
         .pickerStyle(.menu)
@@ -586,9 +584,9 @@ struct PlanSheet: View {
         let steps = checks.flatMap(\.finding.steps)
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(checks.count == 1 ? t("Fix “\(checks[0].check.title)”") : t("Fix \(checks.count) checks"))
+                Text(checks.count == 1 ? L("Fix “\(checks[0].check.title)”") : L("Fix \(checks.count) checks"))
                     .font(.system(size: 17, weight: .semibold))
-                Text(t("This is everything Groundwork will do. Nothing has run yet."))
+                Text(L("This is everything Groundwork will do. Nothing has run yet."))
                     .font(.system(size: 12))
                     .foregroundStyle(tokens.mutedColor)
             }
@@ -620,10 +618,10 @@ struct PlanSheet: View {
             Rectangle().fill(tokens.lineColor).frame(height: 1)
             HStack {
                 Spacer()
-                Button(t("Cancel"), action: close)
+                Button(L("Cancel"), action: close)
                     .buttonStyle(QuietButtonStyle(palette: palette))
                     .keyboardShortcut(.cancelAction)
-                Button(t("Run")) {
+                Button(L("Run")) {
                     close()
                     Task { await model.fix(plan.ids) }
                 }
@@ -648,7 +646,7 @@ struct ReportView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            MonoLabel(model.reportFailed ? t("Last run: something failed") : t("Last run"), size: 10, tracking: 1.4)
+            MonoLabel(model.reportFailed ? L("Last run: something failed") : L("Last run"), size: 10, tracking: 1.4)
                 .foregroundStyle(model.reportFailed ? tokens.dangerColor : tokens.mutedColor)
                 .padding(.bottom, 4)
             ForEach(Array(model.report.suffix(8).enumerated()), id: \.offset) { _, line in
