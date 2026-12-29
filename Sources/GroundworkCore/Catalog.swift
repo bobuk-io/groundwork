@@ -68,7 +68,7 @@ public enum Inspection {
         }
         let needed = results.filter(\.fixable).count
         lines.append("")
-        lines.append(needed == 0 ? L("Nothing to fix.") : L("\(needed) to fix: open Groundwork and press Fix."))
+        lines.append(needed == 0 ? L("Nothing to fix.") : L("\(needed) to fix: open Groundwork and press View plan."))
         return lines.joined(separator: "\n")
     }
 }

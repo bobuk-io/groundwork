@@ -10,7 +10,6 @@ struct ChecklistView: View {
     @Bindable var theme: ThemeStore
     @State private var showAll: Bool
     @State private var expanded: Set<String>
-    @State private var plan: Plan?
     /// `--demo --show plan`: the plan of every fix opens once the checks are done, for screenshots.
     private let opensPlan: Bool
 
@@ -51,10 +50,10 @@ struct ChecklistView: View {
         .themedSurface(theme)
         .task {
             await model.refresh()
-            if opensPlan { plan = Plan(ids: model.needed.map(\.check.id)) }
+            if opensPlan { model.showPlan(model.needed.map(\.check.id)) }
         }
-        .sheet(item: $plan) { plan in
-            PlanSheet(plan: plan, model: model, tokens: tokens, palette: palette) { self.plan = nil }
+        .sheet(item: $model.shownPlan) { plan in
+            PlanSheet(plan: plan, model: model, tokens: tokens, palette: palette) { model.shownPlan = nil }
         }
     }
 
@@ -67,7 +66,7 @@ struct ChecklistView: View {
                     summary
                     Spacer(minLength: 16)
                     BrickWall(model: model, tokens: tokens) { id in
-                        if let result = model.results.first(where: { $0.check.id == id }), ChecklistModel.isReady(result) { showAll = true }
+                        if let result = model.results.first(where: { $0.check.id == id }), result.isReady { showAll = true }
                         expanded.insert(id)
                         DispatchQueue.main.async { scroller.scrollTo(id, anchor: .top) }
                     }
@@ -89,13 +88,11 @@ struct ChecklistView: View {
                     .disabled(model.busy)
                     .keyboardShortcut("r", modifiers: .command)
                     .help(L("Look at the whole Mac again · ⌘R"))
-                Button(model.needed.isEmpty ? L("Fix…") : L("Fix \(model.needed.count)…")) {
-                    plan = Plan(ids: model.needed.map(\.check.id))
-                }
-                .buttonStyle(QuietButtonStyle(palette: palette, prominent: true))
-                .disabled(model.busy || model.needed.isEmpty)
-                .keyboardShortcut(.return, modifiers: .command)
-                .help(L("Shows every change first: nothing runs until you press Run · ⌘↩"))
+                Button(L("View plan")) { model.showPlan(model.needed.map(\.check.id)) }
+                    .buttonStyle(QuietButtonStyle(palette: palette, prominent: true))
+                    .disabled(model.busy || model.needed.isEmpty)
+                    .keyboardShortcut(.return, modifiers: .command)
+                    .help(L("Shows every change of the selected checks: nothing runs until you press Run · ⌘↩"))
             }
         }
         .padding(.horizontal, 20)
@@ -119,9 +116,11 @@ struct ChecklistView: View {
 
     private var subline: String {
         if model.results.isEmpty { return L("Nothing changes until you press Run.") }
-        let skipped = model.results.filter(\.skipped).filter { !ChecklistModel.isReady($0) }.count
-        let ready = L("\(model.readyCount) of \(model.results.count) ready")
-        return skipped == 0 ? ready : ready + " · " + L("\(skipped) skipped")
+        let skipped = model.results.filter(\.skipped).filter { !$0.isReady }.count
+        let chosen = model.needed.count
+        return ([L("\(model.readyCount) of \(model.results.count) ready")]
+            + (chosen == 0 ? [] : [L("\(chosen) selected")])
+            + (skipped == 0 ? [] : [L("\(skipped) skipped")])).joined(separator: " · ")
     }
 
     // MARK: List
@@ -149,7 +148,7 @@ struct ChecklistView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     ForEach(CheckGroup.allCases, id: \.self) { group in
                         let all = model.results(in: group)
-                        let shown = showAll ? all : all.filter { !ChecklistModel.isReady($0) }
+                        let shown = showAll ? all : all.filter { !$0.isReady }
                         if !shown.isEmpty {
                             GroupSection(group: group, all: all, tokens: tokens) {
                                 ForEach(Array(shown.enumerated()), id: \.element.check.id) { index, result in
@@ -157,7 +156,7 @@ struct ChecklistView: View {
                                     CheckRow(result: result, model: model, tokens: tokens, palette: palette,
                                              expanded: Binding(get: { expanded.contains(result.check.id) },
                                                                set: { if $0 { expanded.insert(result.check.id) } else { expanded.remove(result.check.id) } }),
-                                             onFix: { plan = Plan(ids: [result.check.id]) })
+                                             onPlan: { model.showPlan([result.check.id]) })
                                         .id(result.check.id)
                                 }
                             }
@@ -172,7 +171,7 @@ struct ChecklistView: View {
     }
 }
 
-/// The checks a press of Fix would change.
+/// The checks of a plan: what View plan shows and Run changes.
 struct Plan: Identifiable {
     let id = UUID()
     let ids: [String]
@@ -190,7 +189,7 @@ struct Brick: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 1.5)
         Group {
-            if ChecklistModel.isReady(result) {
+            if result.isReady {
                 shape.fill(tokens.accentColor)
             } else if result.skipped {
                 shape.fill(tokens.lineColor)
@@ -218,7 +217,7 @@ struct BrickWall: View {
                             .buttonStyle(.plain)
                             .help(result.check.title)
                             .accessibilityLabel(result.check.title)
-                            .accessibilityValue(ChecklistModel.isReady(result) ? L("ready") : result.skipped ? L("skipped") : L("to do"))
+                            .accessibilityValue(result.isReady ? L("ready") : result.skipped ? L("skipped") : L("to do"))
                     }
                 }
                 .padding(.leading, index.isMultiple(of: 2) ? 0 : 9)
@@ -246,7 +245,7 @@ struct GroupSection<Content: View>: View {
                     ForEach(all, id: \.check.id) { Brick(result: $0, tokens: tokens, width: 9, height: 5) }
                 }
                 .accessibilityHidden(true)
-                Text(L("\(all.filter(ChecklistModel.isReady).count) of \(all.count)"))
+                Text(L("\(all.filter(\.isReady).count) of \(all.count)"))
                     .font(.system(size: 11).monospacedDigit())
                     .foregroundStyle(tokens.mutedColor)
             }
@@ -262,19 +261,8 @@ struct GroupSection<Content: View>: View {
 
 // MARK: Rows
 
-/// Where a step runs: the badge in a row, its details and the plan.
-enum Place: CaseIterable {
-    case you, admin, terminal, after
-
-    init(_ step: Step) {
-        switch step {
-        case .run, .append, .handler: self = .you
-        case .root: self = .admin
-        case .terminal: self = .terminal
-        case .open, .restart: self = .after
-        }
-    }
-
+/// The badge and the words of a place: in a row, its details and the plan.
+extension Place {
     var symbol: String {
         switch self {
         case .you: "person"
@@ -289,23 +277,21 @@ enum Place: CaseIterable {
         case .you: L("As you")
         case .admin: L("As administrator")
         case .terminal: L("In \(terminal.name)")
-        case .after: L("Then")
+        case .after: L("Afterwards")
         }
     }
 
     func note(_ terminal: TerminalApp) -> String {
         switch self {
-        case .you: L("Groundwork runs these itself.")
+        case .you: L("Groundwork runs these itself, with your account.")
         case .admin: L("With sudo in Groundwork's own terminal: Touch ID or your password, once.")
-        case .terminal: L("A \(terminal.name) window opens: it may ask you questions.")
-        case .after: L("Finder and the like restart; pages open.")
+        case .terminal: L("A \(terminal.name) window opens: it may ask you questions, or for your password.")
+        case .after: L("Restarts happen by themselves. In a page or settings that open, you finish by hand.")
         }
     }
 
-    static func of(_ steps: [Step]) -> [Place] {
-        let found = Set(steps.map(Place.init))
-        return allCases.filter(found.contains)
-    }
+    /// Only the steps as administrator carry a risk of their own; the lock and the words say it too.
+    var role: CommandRole { self == .admin ? .warning : .normal }
 }
 
 /// A step in words a person can check before it runs.
@@ -325,19 +311,20 @@ func describe(_ step: Step) -> String {
     }
 }
 
-/// One check: a checkbox (in or out of Fix), what it found, where a fix runs, and its details.
+/// One check: a checkbox (in or out of the plan), what it found, where a fix runs, and its details.
 struct CheckRow: View {
     let result: CheckResult
     @Bindable var model: ChecklistModel
     let tokens: ThemeTokens
     let palette: PickerPalette
     @Binding var expanded: Bool
-    let onFix: () -> Void
+    /// Shows the plan of this check alone.
+    let onPlan: () -> Void
 
     private var id: String { result.check.id }
     private var state: CheckState { result.finding.state }
     private var fixing: Bool { model.fixing.contains(id) }
-    private var ready: Bool { ChecklistModel.isReady(result) }
+    private var ready: Bool { result.isReady }
 
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
@@ -346,7 +333,7 @@ struct CheckRow: View {
                 Text(result.check.title)
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(result.skipped ? tokens.mutedColor : tokens.inkColor)
-                Text(result.skipped ? L("Skipped: Fix leaves it alone.") : state.text)
+                Text(result.skipped ? L("Skipped: it stays out of the plan.") : state.text)
                     .font(.system(size: 12))
                     .foregroundStyle(tokens.mutedColor)
                     .fixedSize(horizontal: false, vertical: true)
@@ -363,7 +350,7 @@ struct CheckRow: View {
         .padding(.vertical, 10)
         .contentShape(Rectangle())
         .contextMenu {
-            if result.fixable { Button(L("Fix…"), action: onFix) }
+            if result.fixable { Button(L("View plan"), action: onPlan) }
             if !ready { Button(result.skipped ? L("Include") : L("Skip")) { model.setSkipped(id, !result.skipped) } }
             Button(expanded ? L("Hide details") : L("Show details")) { expanded.toggle() }
         }
@@ -382,13 +369,15 @@ struct CheckRow: View {
         }
     }
 
-    /// In or out of the next Fix; a mark when there is nothing to choose.
+    /// In or out of the next plan; a mark when there is nothing to choose.
     @ViewBuilder private var lead: some View {
         if !ready {
             Toggle(result.check.title, isOn: Binding(get: { !result.skipped }, set: { model.setSkipped(id, !$0) }))
                 .toggleStyle(.checkbox)
                 .labelsHidden()
-                .help(result.skipped ? L("Skipped: Fix leaves it alone.") : L("Included in Fix."))
+                .help(result.skipped ? L("Skipped: it stays out of the plan.")
+                    : result.fixable ? L("Selected: it is in the plan.")
+                    : L("Not in the plan: it is done by hand, or waits for something else."))
         } else if case .ok = state {
             GlyphImage(.check, size: 13, weight: 2).foregroundStyle(tokens.successColor)
                 .accessibilityLabel(L("Ready"))
@@ -440,7 +429,7 @@ struct CheckRow: View {
             if !ready {
                 Button(result.skipped ? L("Include") : L("Skip")) { model.setSkipped(id, !result.skipped) }
                     .buttonStyle(QuietButtonStyle(palette: palette, height: 24))
-                    .help(result.skipped ? L("Fix takes care of it again.") : L("Fix leaves it alone."))
+                    .help(result.skipped ? L("Takes it off the skipped list.") : L("Leaves it out of the plan."))
             }
         }
         .padding(.top, 6)
@@ -461,9 +450,11 @@ struct CheckRow: View {
                         }
                     }
                     .accessibilityHidden(true)
-                    Button(L("Fix…"), action: onFix)
+                    Button(L("View plan"), action: onPlan)
                         .buttonStyle(QuietButtonStyle(palette: palette, height: 24))
                         .disabled(model.busy)
+                        .help(L("Shows what this check changes: nothing runs until you press Run."))
+                        .accessibilityLabel(L("View plan: \(result.check.title)"))
                 } else {
                     switch state {
                     case .manual:
@@ -494,7 +485,7 @@ struct CheckRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(expanded ? L("Hide details") : L("Show details"))
-            .help(expanded ? L("Hide details") : L("Why it matters, and what Fix runs"))
+            .help(expanded ? L("Hide details") : L("Why it matters, and what its plan runs"))
         }
     }
 }
@@ -542,7 +533,7 @@ struct ChoicePicker: View {
                 Section(L("On this Mac")) { ForEach(here) { Text($0.name).tag($0.id) } }
             }
             if !elsewhere.isEmpty {
-                Section(L("Not installed: Fix installs it")) { ForEach(elsewhere) { Text($0.name).tag($0.id) } }
+                Section(L("Not installed: the plan installs it")) { ForEach(elsewhere) { Text($0.name).tag($0.id) } }
             }
         }
         .pickerStyle(.menu)
@@ -551,68 +542,74 @@ struct ChoicePicker: View {
     }
 }
 
-/// A command or a file's lines, as they will run: monospaced, selectable.
+/// A command or a file's lines, as they will run: monospaced, selectable, never cut. `copy` adds a
+/// button that takes the whole text.
 struct CommandText: View {
     let text: String
     let tokens: ThemeTokens
+    var palette: PickerPalette?
+    var copy: (() -> Void)?
 
     var body: some View {
-        Text(text)
-            .font(.system(size: 11, design: .monospaced))
-            .foregroundStyle(tokens.inkColor)
-            .textSelection(.enabled)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 5)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(tokens.fieldColor, in: RoundedRectangle(cornerRadius: 5))
+        HStack(alignment: .top, spacing: 8) {
+            Text(text)
+                .scaledFont(size: 11, design: .monospaced)
+                .foregroundStyle(tokens.inkColor)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.vertical, 5)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let copy, let palette {
+                Button(L("Copy"), action: copy)
+                    .buttonStyle(QuietButtonStyle(palette: palette, height: 20))
+                    .fixedSize()
+                    .padding(.vertical, 3)
+                    .help(L("Copies the whole text. Nothing runs."))
+            }
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, copy == nil ? 8 : 4)
+        .background(tokens.fieldColor, in: RoundedRectangle(cornerRadius: 5))
     }
 }
 
 // MARK: Plan
 
-/// Every change of a Fix, by where it runs, before anything runs.
+/// Every change of a plan, by where it runs, before anything runs: the summary, then each step.
 struct PlanSheet: View {
     let plan: Plan
     @Bindable var model: ChecklistModel
     let tokens: ThemeTokens
     let palette: PickerPalette
+    /// Where Copy puts a command; tests pass their own.
+    var pasteboard: NSPasteboard = .general
     let close: () -> Void
+    @Environment(\.panelTextScale) private var scale
+
+    /// Wider for larger text, and still narrower than a small screen.
+    static func width(_ scale: CGFloat) -> CGFloat { min(max(600 * scale, 600), 960) }
 
     var body: some View {
         let checks = model.plan(plan.ids)
-        let steps = checks.flatMap(\.finding.steps)
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(checks.count == 1 ? L("Fix “\(checks[0].check.title)”") : L("Fix \(checks.count) checks"))
-                    .font(.system(size: 17, weight: .semibold))
-                Text(L("This is everything Groundwork will do. Nothing has run yet."))
-                    .font(.system(size: 12))
+                Text(checks.isEmpty ? L("Nothing to run")
+                    : checks.count == 1 ? L("Plan: \(checks[0].check.title)") : L(checks.count, "Plan for %@ check|Plan for %@ checks"))
+                    .scaledFont(size: 17, weight: .semibold)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(checks.isEmpty ? L("No selected check needs a change now.") : L("This is everything Groundwork will do. Nothing has run yet."))
+                    .scaledFont(size: 12)
                     .foregroundStyle(tokens.mutedColor)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(20)
             Rectangle().fill(tokens.lineColor).frame(height: 1)
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    ForEach(Place.of(steps), id: \.self) { place in
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(spacing: 6) {
-                                Image(systemName: place.symbol).font(.system(size: 12)).foregroundStyle(tokens.accentColor)
-                                Text(place.title(model.terminal)).font(.system(size: 13, weight: .semibold))
-                                Text(place.note(model.terminal)).font(.system(size: 12)).foregroundStyle(tokens.mutedColor)
-                            }
-                            ForEach(checks.filter { $0.finding.steps.contains { Place($0) == place } }, id: \.check.id) { result in
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(result.check.title).font(.system(size: 12, weight: .medium))
-                                    ForEach(Array(result.finding.steps.filter { Place($0) == place }.enumerated()), id: \.offset) { _, step in
-                                        CommandText(text: describe(step), tokens: tokens)
-                                    }
-                                }
-                            }
-                        }
-                    }
+                PlanContent(checks: checks, summary: model.summary(plan.ids), tokens: tokens, palette: palette) { text in
+                    pasteboard.clearContents()
+                    pasteboard.setString(text, forType: .string)
                 }
-                .padding(20)
             }
             .frame(maxHeight: 440)
             Rectangle().fill(tokens.lineColor).frame(height: 1)
@@ -621,6 +618,7 @@ struct PlanSheet: View {
                 Button(L("Cancel"), action: close)
                     .buttonStyle(QuietButtonStyle(palette: palette))
                     .keyboardShortcut(.cancelAction)
+                    .help(L("Closes the plan. Nothing runs · Esc"))
                 Button(L("Run")) {
                     close()
                     Task { await model.fix(plan.ids) }
@@ -628,12 +626,140 @@ struct PlanSheet: View {
                 .buttonStyle(QuietButtonStyle(palette: palette, prominent: true))
                 .keyboardShortcut(.defaultAction)
                 .disabled(checks.isEmpty || model.busy)
+                .help(L("Makes the changes of this plan · ↩"))
             }
             .padding(16)
         }
-        .frame(width: 600)
+        .frame(width: Self.width(scale))
         .background(tokens.panelColor)
         .foregroundStyle(tokens.inkColor)
+    }
+}
+
+/// What the plan's sheet scrolls: the summary first, then every step in full, none folded away.
+struct PlanContent: View {
+    let checks: [CheckResult]
+    let summary: PlanSummary
+    let tokens: ThemeTokens
+    let palette: PickerPalette
+    let copy: (String) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            PlanSummaryView(summary: summary, tokens: tokens, palette: palette)
+            ForEach(summary.groups.map(\.place), id: \.self) { place in
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Image(systemName: place.symbol)
+                            .scaledFont(size: 12)
+                            .foregroundStyle(palette.riskColor(for: place.role).map(Color.init(nsColor:)) ?? tokens.accentColor)
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(place.title(summary.terminal)).scaledFont(size: 13, weight: .semibold)
+                            Text(place.note(summary.terminal))
+                                .scaledFont(size: 12)
+                                .foregroundStyle(tokens.mutedColor)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
+                    ForEach(checks.filter { $0.finding.steps.contains { Place($0) == place } }, id: \.check.id) { result in
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(result.check.title)
+                                .scaledFont(size: 12, weight: .medium)
+                                .fixedSize(horizontal: false, vertical: true)
+                            ForEach(Array(result.finding.steps.filter { Place($0) == place }.enumerated()), id: \.offset) { _, step in
+                                let text = describe(step)
+                                CommandText(text: text, tokens: tokens, palette: palette) { copy(text) }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// How many checks, where they run, and what they ask of the person.
+struct PlanSummaryView: View {
+    let summary: PlanSummary
+    let tokens: ThemeTokens
+    let palette: PickerPalette
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(summary.title)
+                .scaledFont(size: 13, weight: .semibold)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if !summary.groups.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(summary.groups, id: \.place) { group in
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            line(group.place.title(summary.terminal), symbol: group.place.symbol, role: group.place.role)
+                            Spacer(minLength: 12)
+                            Text(L(group.checks, "%@ check|%@ checks")).scaledFont(size: 12).fixedSize()
+                        }
+                        .accessibilityElement(children: .combine)
+                    }
+                    if let overlap = summary.overlap { note(overlap) }
+                }
+                Rectangle().fill(tokens.lineColor).frame(height: 1)
+                VStack(alignment: .leading, spacing: 4) {
+                    line(summary.administrator, symbol: administratorRole.symbolName ?? "checkmark", role: administratorRole)
+                    line(summary.participation, symbol: summary.needsPerson ? "hand.raised" : "checkmark")
+                    ForEach(summary.tasks, id: \.self) { task in
+                        line(task, symbol: nil).padding(.leading, 12)
+                    }
+                    if let automatic = summary.automatic { line(automatic, symbol: "arrow.clockwise") }
+                }
+            }
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tokens.elevatedColor, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(tokens.strokeColor, lineWidth: 1))
+    }
+
+    private var administratorRole: CommandRole { summary.needsAdministrator ? .warning : .normal }
+
+    /// The color only repeats what the symbol and the words say.
+    private func line(_ text: String, symbol: String?, role: CommandRole = .normal) -> some View {
+        SymbolLine(text: text, symbol: symbol,
+                   ink: palette.riskColor(for: role).map(Color.init(nsColor:)) ?? tokens.inkColor)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .scaledFont(size: 11)
+            .foregroundStyle(tokens.mutedColor)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// A symbol (or a bullet) in a column of its own and a text that wraps beside it.
+struct SymbolLine: View {
+    let text: String
+    let symbol: String?
+    let ink: Color
+    @Environment(\.panelTextScale) private var scale
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Group {
+                if let symbol { Image(systemName: symbol).scaledFont(size: 11) } else { Text(verbatim: "•").scaledFont(size: 12) }
+            }
+            .frame(width: 16 * scale)
+            .accessibilityHidden(true)
+            Text(text)
+                .scaledFont(size: 12)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(ink)
+        .accessibilityElement(children: .combine)
     }
 }
 

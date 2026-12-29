@@ -19,6 +19,8 @@ import Observation
     private(set) var apps = InstalledApps()
     /// Groundwork's own terminal while the steps as administrator run, and after, until closed.
     var adminTerminal: MiniTerminal?
+    /// The plan being shown. Opening or closing it changes nothing: only its Run does.
+    var shownPlan: Plan?
 
     @ObservationIgnored private var system: System
     @ObservationIgnored private let store: JSONFileStore<Config>
@@ -73,18 +75,10 @@ import Observation
     var needed: [CheckResult] { results.filter(\.fixable) }
     var busy: Bool { checking || !fixing.isEmpty }
 
-    /// Laid: all set, or nothing to do by the person's settings.
-    static func isReady(_ result: CheckResult) -> Bool {
-        switch result.finding.state {
-        case .ok, .off: true
-        default: false
-        }
-    }
-
-    var readyCount: Int { results.filter(Self.isReady).count }
-    /// What is left: not ready, skipped or not.
-    var toDo: [CheckResult] { results.filter { !Self.isReady($0) } }
-    var toDoCount: Int { results.filter { !Self.isReady($0) && !$0.skipped }.count }
+    var readyCount: Int { results.filter(\.isReady).count }
+    /// What remains: not ready, also when it is skipped, done by hand or waiting for something.
+    var toDo: [CheckResult] { results.filter { !$0.isReady } }
+    var toDoCount: Int { toDo.count }
 
     /// Where the steps that ask questions go.
     var terminal: TerminalApp {
@@ -92,9 +86,18 @@ import Observation
         return Context(system: system, config: config, facts: facts).terminal
     }
 
-    /// The checks a fix of these would change, in the window's order.
+    /// The checks a fix of these changes, in the window's order: what the plan shows and Run does.
     func plan(_ ids: [String]) -> [CheckResult] {
-        results.filter { ids.contains($0.check.id) && $0.fixable }
+        CheckResult.selected(ids, in: results)
+    }
+
+    func summary(_ ids: [String]) -> PlanSummary {
+        PlanSummary(ids, in: results, terminal: terminal)
+    }
+
+    /// Shows what a fix of these would do. Nothing runs.
+    func showPlan(_ ids: [String]) {
+        shownPlan = Plan(ids: ids)
     }
 
     func results(in group: CheckGroup) -> [CheckResult] {
@@ -132,7 +135,7 @@ import Observation
     }
 
     func fix(_ ids: [String]) async {
-        let chosen = results.filter { ids.contains($0.check.id) && $0.fixable }
+        let chosen = plan(ids)
         guard !chosen.isEmpty else { return }
         fixing.formUnion(chosen.map(\.check.id))
         let outcome = await Fixer.perform(Batch(chosen.flatMap(\.finding.steps)), on: system, terminal: terminal)

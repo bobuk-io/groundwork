@@ -1,9 +1,12 @@
 # Groundwork
 
 A checklist that makes a new Mac ready for code. Open it, look at what it found, untick what
-you want left alone and press **Fix**. Before anything runs, a plan shows every change and
-where it runs: as you, as administrator in Groundwork's own terminal, in your terminal, or by
-your hand in System Settings. Nothing changes until you press **Run**.
+you want left alone and press **View plan**. The plan starts with a summary: how many of the
+remaining checks are selected, where they run, whether administrator rights are needed and what
+is left for you to do. Every change follows in full: as you, as administrator in Groundwork's own
+terminal, in your terminal, or by your hand in System Settings. You can select and copy each
+command. Opening the plan, copying from it and **Cancel** change nothing: nothing runs until you
+press **Run**.
 
 In English, Russian and Ukrainian, following the Mac's language. Requires macOS 14 or later.
 
@@ -41,9 +44,12 @@ others) in it.
 an SSH agent (1Password, Secretive), GitHub CLI signed in, and your dotfiles repository cloned
 to `~/.dotfiles` with its install script run.
 
-Any check can be unticked: **Fix** leaves it alone, and so does every later run.
+Any check can be unticked: it stays out of the plan, now and in every later run, and still counts
+as remaining. **View plan** beside a check shows the plan of that check alone.
 
 ## How fixes run
+
+A check can have steps in several of these places, so the numbers in the summary overlap.
 
 - As you: `defaults`, `git config`, `tmutil addexclusion`, a line added to a file.
 - As administrator, once, in Groundwork's own small terminal: `sudo` asks for Touch ID or your
@@ -54,8 +60,8 @@ Any check can be unticked: **Fix** leaves it alone, and so does every later run.
   drag it into the list. The check itself only asks Spotlight (`mdfind -onlyin`) whether it
   holds files in each folder.
 - In your terminal, for steps that ask questions: the Homebrew installer, `brew install`,
-  `ssh-keygen`, `gh auth login`, your dotfiles' install script. agterm gets a session named
-  Groundwork.
+  `ssh-keygen`, `gh auth login`, your dotfiles' install script. An installer there may ask for your
+  password by itself. agterm gets a session named Groundwork.
 - By your hand, where macOS lets only you decide: Groundwork opens Developer Tools in System
   Settings, the same panel shows your terminal and editor to drag in, and you mark it done.
 

@@ -14,8 +14,8 @@ identity lives in the composition and one motif.
   every row; nothing said where a fix runs (as you, with the password, in Terminal).
 - Pattern: punch list with a reviewed batch run. Checkboxes choose; a plan sheet shows every change
   before anything runs; the run reports per check.
-- Primary action: Fix selected (⌘↩) → plan sheet → Run.
-- Secondary: fix one check, open a check's details, check again (⌘R), skip (uncheck), mark a
+- Primary action: View plan (⌘↩) → plan sheet, its summary first → Run.
+- Secondary: view the plan of one check, open a check's details, check again (⌘R), skip (uncheck), mark a
   hand-made check done, Settings (⌘,).
 - Required states: first look (loading), to do, running, all ready, blocked by another check, failed step, cancelled password prompt, config
   unreadable, nothing selected.
@@ -36,12 +36,12 @@ identity lives in the composition and one motif.
 
 ```text
 [strip: close · Groundwork]
-[12 to go · 11 of 23 ready]         [brick wall]   [Check again] [Fix 9 selected…]
+[12 to go · 11 of 23 ready]         [brick wall]   [Check again] [View plan]
 [To do | All]
 [SPEED ▮▮▯]
   [☑] Keep code and caches out of Spotlight          by hand            [Open]
       Not on the Privacy list: ~/GitHub, ~/.cargo…
-      ▸ Details: why · what Fix runs (each step with where it runs) · fields
+      ▸ Details: why · what the plan runs (each step with where it runs) · fields
   [✓] …
 [MACOS FOR CODE ▮▮▮▯▯…]
 …
@@ -62,7 +62,7 @@ identity lives in the composition and one motif.
   drawing: the icon leaves its tile, goes into the list, lands as a row, its switch turns on.
   The real icons to drag are under it. Reduce Motion shows the last frame with an arrow.
   Coming back to Groundwork closes it and checks again; Esc closes it too.
-- Keyboard: ⌘R check again, ⌘↩ fix selected, ⌘, Settings; Return runs the plan, Esc cancels.
+- Keyboard: ⌘R check again, ⌘↩ view plan, ⌘, Settings; Return runs the plan, Esc cancels.
 - Resize: one column, readable width capped; the brick wall hides below 700 points of width.
 - Non-happy states shown in place: the Spotlight row offers Open and the drag guide; a
   failed step marks its check and stays in the log; a cancelled password says so.

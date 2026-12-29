@@ -14,14 +14,14 @@
 "All · %@" = "All · %@";
 "Check again" = "Check again";
 "Look at the whole Mac again · ⌘R" = "Look at the whole Mac again · ⌘R";
-"Fix…" = "Fix…";
-"Fix %@…" = "Fix %@…";
-"Shows every change first: nothing runs until you press Run · ⌘↩" = "Shows every change first: nothing runs until you press Run · ⌘↩";
+"View plan" = "View plan";
+"Shows every change of the selected checks: nothing runs until you press Run · ⌘↩" = "Shows every change of the selected checks: nothing runs until you press Run · ⌘↩";
 "Looking at this Mac…" = "Looking at this Mac…";
 "Ready for code" = "Ready for code";
 "%@ to go" = "%@ to go";
 "Nothing changes until you press Run." = "Nothing changes until you press Run.";
 "%@ of %@ ready" = "%@ of %@ ready";
+"%@ selected" = "%@ selected";
 "%@ skipped" = "%@ skipped";
 "Nothing left to do" = "Nothing left to do";
 "Every check passes, or is off by your choice." = "Every check passes, or is off by your choice.";
@@ -34,40 +34,50 @@
 "As you" = "As you";
 "As administrator" = "As administrator";
 "In %@" = "In %@";
-"Then" = "Then";
-"Groundwork runs these itself." = "Groundwork runs these itself.";
+"Afterwards" = "Afterwards";
+"Groundwork runs these itself, with your account." = "Groundwork runs these itself, with your account.";
 "With sudo in Groundwork's own terminal: Touch ID or your password, once." = "With sudo in Groundwork's own terminal: Touch ID or your password, once.";
-"A %@ window opens: it may ask you questions." = "A %@ window opens: it may ask you questions.";
-"Finder and the like restart; pages open." = "Finder and the like restart; pages open.";
+"A %@ window opens: it may ask you questions, or for your password." = "A %@ window opens: it may ask you questions, or for your password.";
+"Restarts happen by themselves. In a page or settings that open, you finish by hand." = "Restarts happen by themselves. In a page or settings that open, you finish by hand.";
 "add to %@:" = "add to %@:";
 "open %@ in %@" = "open %@ in %@";
 "open %@" = "open %@";
 "restart %@" = "restart %@";
-"Skipped: Fix leaves it alone." = "Skipped: Fix leaves it alone.";
+"Skipped: it stays out of the plan." = "Skipped: it stays out of the plan.";
 "Include" = "Include";
 "Skip" = "Skip";
 "Hide details" = "Hide details";
 "Show details" = "Show details";
-"Included in Fix." = "Included in Fix.";
+"Selected: it is in the plan." = "Selected: it is in the plan.";
+"Not in the plan: it is done by hand, or waits for something else." = "Not in the plan: it is done by hand, or waits for something else.";
 "Ready" = "Ready";
 "Off" = "Off";
-"Fix takes care of it again." = "Fix takes care of it again.";
-"Fix leaves it alone." = "Fix leaves it alone.";
+"Takes it off the skipped list." = "Takes it off the skipped list.";
+"Leaves it out of the plan." = "Leaves it out of the plan.";
+"Shows what this check changes: nothing runs until you press Run." = "Shows what this check changes: nothing runs until you press Run.";
+"View plan: %@" = "View plan: %@";
 "Open" = "Open";
 "Mark done" = "Mark done";
 "Open Settings" = "Open Settings";
 "Not done" = "Not done";
-"Why it matters, and what Fix runs" = "Why it matters, and what Fix runs";
+"Why it matters, and what its plan runs" = "Why it matters, and what its plan runs";
 "Drag it into the list in System Settings." = "Drag it into the list in System Settings.";
 "Drag them into the list in System Settings." = "Drag them into the list in System Settings.";
 "Choose…" = "Choose…";
 "On this Mac" = "On this Mac";
-"Not installed: Fix installs it" = "Not installed: Fix installs it";
-"Fix “%@”" = "Fix “%@”";
-"Fix %@ checks" = "Fix %@ checks";
+"Not installed: the plan installs it" = "Not installed: the plan installs it";
+"Copy" = "Copy";
+"Copies the whole text. Nothing runs." = "Copies the whole text. Nothing runs.";
+"Nothing to run" = "Nothing to run";
+"Plan: %@" = "Plan: %@";
+"Plan for %@ check|Plan for %@ checks" = "Plan for %@ check|Plan for %@ checks";
+"No selected check needs a change now." = "No selected check needs a change now.";
 "This is everything Groundwork will do. Nothing has run yet." = "This is everything Groundwork will do. Nothing has run yet.";
 "Cancel" = "Cancel";
+"Closes the plan. Nothing runs · Esc" = "Closes the plan. Nothing runs · Esc";
 "Run" = "Run";
+"Makes the changes of this plan · ↩" = "Makes the changes of this plan · ↩";
+"%@ check|%@ checks" = "%@ check|%@ checks";
 "Last run: something failed" = "Last run: something failed";
 "Last run" = "Last run";
 
@@ -139,7 +149,7 @@
 
 /* Catalog.swift */
 "Nothing to fix." = "Nothing to fix.";
-"%@ to fix: open Groundwork and press Fix." = "%@ to fix: open Groundwork and press Fix.";
+"%@ to fix: open Groundwork and press View plan." = "%@ to fix: open Groundwork and press View plan.";
 
 /* Check.swift */
 "Speed" = "Speed";
@@ -220,6 +230,20 @@
 "Cloned to ~/.dotfiles." = "Cloned to ~/.dotfiles.";
 "~/.dotfiles is there but isn't a git clone: move it away first." = "~/.dotfiles is there but isn't a git clone: move it away first.";
 "Not cloned. It is cloned to ~/.dotfiles in the terminal, and its install script runs." = "Not cloned. It is cloned to ~/.dotfiles in the terminal, and its install script runs.";
+
+/* PlanSummary.swift */
+"Selected: %@ of %@ remaining" = "Selected: %@ of %@ remaining";
+"One check can have steps in several places, so these numbers overlap." = "One check can have steps in several places, so these numbers overlap.";
+"Administrator rights: needed. sudo asks for them once, in Groundwork's own terminal." = "Administrator rights: needed. sudo asks for them once, in Groundwork's own terminal.";
+"Administrator rights: Groundwork doesn't need them here, but an installer may ask for your password itself." = "Administrator rights: Groundwork doesn't need them here, but an installer may ask for your password itself.";
+"Administrator rights: not needed." = "Administrator rights: not needed.";
+"Your part: needed after you press Run." = "Your part: needed after you press Run.";
+"Your part: nothing after you press Run." = "Your part: nothing after you press Run.";
+"Go through the macOS installer in its own window. It may ask for your password." = "Go through the macOS installer in its own window. It may ask for your password.";
+"Confirm the administrator steps with Touch ID or your password." = "Confirm the administrator steps with Touch ID or your password.";
+"Answer the questions in %@. An installer there may ask for your password too." = "Answer the questions in %@. An installer there may ask for your password too.";
+"Finish by hand in the pages or settings that open at the end." = "Finish by hand in the pages or settings that open at the end.";
+"Automatic: Finder and the like restart by themselves." = "Automatic: Finder and the like restart by themselves.";
 
 /* SpeedChecks.swift */
 "Keep code and caches out of Spotlight" = "Keep code and caches out of Spotlight";

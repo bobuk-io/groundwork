@@ -14,14 +14,14 @@
 "All · %@" = "Усі · %@";
 "Check again" = "Перевірити знову";
 "Look at the whole Mac again · ⌘R" = "Знову оглянути весь Mac · ⌘R";
-"Fix…" = "Виправити…";
-"Fix %@…" = "Виправити: %@…";
-"Shows every change first: nothing runs until you press Run · ⌘↩" = "Спершу показує кожну зміну: нічого не запуститься, доки ви не натиснете «Запустити» · ⌘↩";
+"View plan" = "Переглянути план";
+"Shows every change of the selected checks: nothing runs until you press Run · ⌘↩" = "Показує кожну зміну вибраних перевірок: нічого не запуститься, доки ви не натиснете «Запустити» · ⌘↩";
 "Looking at this Mac…" = "Оглядаємо цей Mac…";
 "Ready for code" = "Готовий до роботи з кодом";
 "%@ to go" = "Лишилося: %@";
 "Nothing changes until you press Run." = "Нічого не змінюється, доки ви не натиснете «Запустити».";
 "%@ of %@ ready" = "Готово %@ з %@";
+"%@ selected" = "вибрано: %@";
 "%@ skipped" = "пропущено: %@";
 "Nothing left to do" = "Робити більше нічого";
 "Every check passes, or is off by your choice." = "Усі перевірки пройдено або вимкнено за вашим вибором.";
@@ -34,40 +34,50 @@
 "As you" = "Від вашого імені";
 "As administrator" = "Від імені адміністратора";
 "In %@" = "У %@";
-"Then" = "Потім";
-"Groundwork runs these itself." = "Це Groundwork виконає сам.";
+"Afterwards" = "Після цього";
+"Groundwork runs these itself, with your account." = "Це Groundwork виконає сам, під вашим обліковим записом.";
 "With sudo in Groundwork's own terminal: Touch ID or your password, once." = "Через sudo у власному терміналі Groundwork: Touch ID або пароль, один раз.";
-"A %@ window opens: it may ask you questions." = "Відкриється вікно %@: там можуть бути запитання.";
-"Finder and the like restart; pages open." = "Finder і подібні перезапустяться, відкриються сторінки.";
+"A %@ window opens: it may ask you questions, or for your password." = "Відкриється вікно %@: там можуть бути запитання або запит пароля.";
+"Restarts happen by themselves. In a page or settings that open, you finish by hand." = "Перезапуски відбудуться самі. На відкритій сторінці чи в параметрах ви завершите вручну.";
 "add to %@:" = "додати до %@:";
 "open %@ in %@" = "відкривати %@ у %@";
 "open %@" = "відкрити %@";
 "restart %@" = "перезапустити %@";
-"Skipped: Fix leaves it alone." = "Пропущено: «Виправити» цього не чіпає.";
+"Skipped: it stays out of the plan." = "Пропущено: до плану це не входить.";
 "Include" = "Увімкнути";
 "Skip" = "Пропустити";
 "Hide details" = "Сховати подробиці";
 "Show details" = "Показати подробиці";
-"Included in Fix." = "Входить до «Виправити».";
+"Selected: it is in the plan." = "Вибрано: це входить до плану.";
+"Not in the plan: it is done by hand, or waits for something else." = "Не входить до плану: це роблять вручну або воно чекає на щось інше.";
 "Ready" = "Готово";
 "Off" = "Вимкнено";
-"Fix takes care of it again." = "«Виправити» знову займеться цим.";
-"Fix leaves it alone." = "«Виправити» цього не чіпає.";
+"Takes it off the skipped list." = "Прибирає це з пропущених.";
+"Leaves it out of the plan." = "Не включає це до плану.";
+"Shows what this check changes: nothing runs until you press Run." = "Показує, що змінить ця перевірка: нічого не запуститься, доки ви не натиснете «Запустити».";
+"View plan: %@" = "Переглянути план: %@";
 "Open" = "Відкрити";
 "Mark done" = "Зроблено";
 "Open Settings" = "Відкрити Параметри";
 "Not done" = "Не зроблено";
-"Why it matters, and what Fix runs" = "Навіщо це потрібно і що запустить «Виправити»";
+"Why it matters, and what its plan runs" = "Навіщо це потрібно і що запустить план";
 "Drag it into the list in System Settings." = "Перетягніть його до списку в Системних параметрах.";
 "Drag them into the list in System Settings." = "Перетягніть їх до списку в Системних параметрах.";
 "Choose…" = "Обрати…";
 "On this Mac" = "На цьому Mac";
-"Not installed: Fix installs it" = "Не встановлені: «Виправити» встановить";
-"Fix “%@”" = "Виправити «%@»";
-"Fix %@ checks" = "Виправити перевірки: %@";
+"Not installed: the plan installs it" = "Не встановлені: план встановить";
+"Copy" = "Копіювати";
+"Copies the whole text. Nothing runs." = "Копіює весь текст. Нічого не запускається.";
+"Nothing to run" = "Запускати нічого";
+"Plan: %@" = "План: %@";
+"Plan for %@ check|Plan for %@ checks" = "План для %@ перевірки|План для %@ перевірок|План для %@ перевірок";
+"No selected check needs a change now." = "Жодна вибрана перевірка зараз не потребує змін.";
 "This is everything Groundwork will do. Nothing has run yet." = "Це все, що зробить Groundwork. Поки нічого не запущено.";
 "Cancel" = "Скасувати";
+"Closes the plan. Nothing runs · Esc" = "Закриває план. Нічого не запускається · Esc";
 "Run" = "Запустити";
+"Makes the changes of this plan · ↩" = "Вносить зміни з цього плану · ↩";
+"%@ check|%@ checks" = "%@ перевірка|%@ перевірки|%@ перевірок";
 "Last run: something failed" = "Останній запуск: щось не вдалося";
 "Last run" = "Останній запуск";
 
@@ -139,7 +149,7 @@
 
 /* Catalog.swift */
 "Nothing to fix." = "Виправляти нічого.";
-"%@ to fix: open Groundwork and press Fix." = "Виправити: %@. Відкрийте Groundwork і натисніть «Виправити».";
+"%@ to fix: open Groundwork and press View plan." = "Виправити: %@. Відкрийте Groundwork і натисніть «Переглянути план».";
 
 /* Check.swift */
 "Speed" = "Швидкість";
@@ -220,6 +230,20 @@
 "Cloned to ~/.dotfiles." = "Склоновано в ~/.dotfiles.";
 "~/.dotfiles is there but isn't a git clone: move it away first." = "~/.dotfiles є, але це не клон git: спершу приберіть його.";
 "Not cloned. It is cloned to ~/.dotfiles in the terminal, and its install script runs." = "Не склоновано. Репозиторій склонується в ~/.dotfiles у терміналі, і запуститься його скрипт встановлення.";
+
+/* PlanSummary.swift */
+"Selected: %@ of %@ remaining" = "Вибрано: %@ з %@, що лишилися";
+"One check can have steps in several places, so these numbers overlap." = "В однієї перевірки можуть бути кроки в різних місцях, тому ці числа перетинаються.";
+"Administrator rights: needed. sudo asks for them once, in Groundwork's own terminal." = "Права адміністратора: потрібні. sudo запитає їх один раз, у власному терміналі Groundwork.";
+"Administrator rights: Groundwork doesn't need them here, but an installer may ask for your password itself." = "Права адміністратора: самому Groundwork тут не потрібні, але встановлювач може сам запитати пароль.";
+"Administrator rights: not needed." = "Права адміністратора: не потрібні.";
+"Your part: needed after you press Run." = "Ваша участь: знадобиться після натискання «Запустити».";
+"Your part: nothing after you press Run." = "Ваша участь: після натискання «Запустити» не потрібна.";
+"Go through the macOS installer in its own window. It may ask for your password." = "Пройдіть встановлювач macOS у його вікні. Він може запитати пароль.";
+"Confirm the administrator steps with Touch ID or your password." = "Підтвердьте кроки адміністратора через Touch ID або паролем.";
+"Answer the questions in %@. An installer there may ask for your password too." = "Дайте відповіді на запитання в %@. Встановлювач там теж може запитати пароль.";
+"Finish by hand in the pages or settings that open at the end." = "Завершіть вручну на сторінках або в параметрах, які відкриються наприкінці.";
+"Automatic: Finder and the like restart by themselves." = "Автоматично: Finder і подібні перезапустяться самі.";
 
 /* SpeedChecks.swift */
 "Keep code and caches out of Spotlight" = "Код і кеші поза Spotlight";
