@@ -65,18 +65,16 @@ public extension System {
     }
 
     /// A path under the home folder written back with `~`, for people to read.
-    func tilde(_ path: String) -> String {
-        path == home ? "~" : path.hasPrefix(home + "/") ? "~" + path.dropFirst(home.count) : path
-    }
+    func tilde(_ path: String) -> String { AppPaths.abbreviated(path, home: home) }
 }
 
-/// Single quotes for a POSIX shell.
+/// Words for a POSIX shell: a plain one stays as it is, so a plan reads as a person would type it.
 public enum Shell {
     public static func quote(_ text: String) -> String {
         if !text.isEmpty, text.allSatisfy({ $0.isLetter || $0.isNumber || "/._-+=:@%,".contains($0) }), text.unicodeScalars.allSatisfy(\.isASCII) {
             return text
         }
-        return "'" + text.replacingOccurrences(of: "'", with: "'\\''") + "'"
+        return ShellWord.quoted(text)
     }
 
     public static func command(_ executable: String, _ arguments: [String]) -> String {

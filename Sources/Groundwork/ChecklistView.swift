@@ -296,12 +296,10 @@ extension Place {
 
 /// A step in words a person can check before it runs.
 func describe(_ step: Step) -> String {
-    let home = NSHomeDirectory()
-    func tilde(_ path: String) -> String { path.hasPrefix(home + "/") ? "~" + path.dropFirst(home.count) : path }
     switch step {
     case .run(let executable, let arguments): return Shell.command((executable as NSString).lastPathComponent, arguments)
     case .append(let text, let path):
-        return L("add to \(tilde(path)):") + "\n" + text.trimmingCharacters(in: .newlines)
+        return L("add to \(AppPaths.abbreviated(path, home: NSHomeDirectory())):") + "\n" + text.trimmingCharacters(in: .newlines)
     case .handler(_, let name, let types):
         let names = types.compactMap { type in CodeFilesCheck.types.first { $0.type == type }.map { "." + $0.ext } }
         return L("open \(names.joined(separator: " ")) in \(name)")
@@ -690,7 +688,7 @@ struct PlanSummaryView: View {
     let palette: PickerPalette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        ThemedSection(tokens: tokens) {
             Text(summary.title)
                 .scaledFont(size: 13, weight: .semibold)
                 .fixedSize(horizontal: false, vertical: true)
@@ -718,10 +716,6 @@ struct PlanSummaryView: View {
                 }
             }
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tokens.elevatedColor, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(tokens.strokeColor, lineWidth: 1))
     }
 
     private var administratorRole: CommandRole { summary.needsAdministrator ? .warning : .normal }

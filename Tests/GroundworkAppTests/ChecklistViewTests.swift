@@ -314,6 +314,37 @@ import Testing
         scroll.reflectScrolledClipView(scroll.contentView)
     }
 
+    /// Tiles for one line, for the next, and one whose name is wider than the whole guide. None of these
+    /// apps has to be on this Mac: a missing one shows the icon of its kind.
+    private static let tiles = ["/Applications/Made Up.app", "/Applications/Demo Editor.app", "/Applications/Third.app",
+                                "/Applications/An Editor With a Name That Is Wider Than the Whole Guide.app"]
+
+    private func guide(_ items: [String], tokens: ThemeTokens) -> DragGuideView {
+        DragGuideView(items: items, guide: Guide(steps: [.open(Settings.developerTools)], count: items.count), tokens: tokens, phase: 0.85)
+    }
+
+    /// The icons to drag stand in lines inside the guide, each with its name, none over another.
+    @Test func theTilesOfTheGuideWrapInsideIt() async throws {
+        let (window, view) = try await host(guide(Self.tiles, tokens: theme.tokens))
+        defer { window.close() }
+        #expect(view.frame.width == 320)
+        let all = elements(view)
+        let frames = try Self.tiles.map { path in
+            let parts = all.filter { label($0) == AppTile.name(path) }.compactMap { ($0.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue }
+            let first = try #require(parts.first, "no tile \(path) in \(all.map(label))")
+            return window.convertFromScreen(parts.dropFirst().reduce(first) { $0.union($1) })
+        }
+        for (index, frame) in frames.enumerated() {
+            #expect(frame.minX >= 16 && frame.maxX <= 304, "\(Self.tiles[index]) leaves the guide: \(frame)")
+            #expect(frame.minY >= 16)
+            #expect(frames[..<index].allSatisfy { !$0.intersects(frame) })
+        }
+        // Two fit in the first line, the third begins the next, the wide one has a line of its own.
+        #expect(frames[0].midY == frames[1].midY && frames[0].maxX < frames[1].minX)
+        #expect(frames[2].maxY < frames[0].minY && frames[2].minX == frames[0].minX)
+        #expect(frames[3].maxY < frames[2].minY && frames[3].minX == frames[0].minX)
+    }
+
     private nonisolated static let previews = ProcessInfo.processInfo.environment["BOBUKKIT_PREVIEW_DIR"]
 
     /// One picture in the preview folder; it fails when the picture is empty.
@@ -373,6 +404,8 @@ import Testing
                 let guide = DragGuideView(items: apps, guide: Guide(steps: [.open(Settings.developerTools)], count: 1), tokens: theme.tokens, phase: phase)
                 try await draw(guide, "guide-\(Int(phase * 100))", dark: dark, size: NSHostingView(rootView: guide).fittingSize)
             }
+            let tiles = guide(Self.tiles, tokens: theme.tokens)
+            try await draw(tiles, "guide-tiles", dark: dark, size: NSHostingView(rootView: tiles).fittingSize)
             let asking = MiniTerminal(command: "sudo sh /var/folders/xy/T/Groundwork/groundwork-root-1a2b3c4d.sh")
             asking.preview("Password for demo: ", echoes: false)
             try await draw(MiniTerminalSheet(session: asking, tokens: theme.tokens, palette: theme.pickerPalette, close: {}),
